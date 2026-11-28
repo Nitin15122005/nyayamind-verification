@@ -8,7 +8,7 @@ on:
       - "research/prototype/outputs/gold01_labeled_results.jsonl"
       - "research/prototype/outputs/gold01_clustered_analysis.json"
   push:
-    branches: [main]
+    branches: [main, "paper/phase3-primary-manuscript-2026-11-28"]
     paths:
       - "research/prototype/evaluation/scripts/reproduce_gold01_cluster_statistics.py"
       - "research/prototype/outputs/gold01_bare_results.jsonl"
