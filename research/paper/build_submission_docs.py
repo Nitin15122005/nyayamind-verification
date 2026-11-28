@@ -151,8 +151,8 @@ def sanitize_figure(image_path: Path, output_dir: Path) -> Path:
             right_font = ImageFont.truetype(font_path, 25)
         except OSError:
             left_font = right_font = ImageFont.load_default()
-        draw.rectangle((170, 105, 940, 190), fill="white")
-        draw.rectangle((1310, 105, 2260, 190), fill="white")
+        draw.rectangle((150, 105, 1250, 220), fill="white")
+        draw.rectangle((1250, 105, 2260, 220), fill="white")
         draw.text((205, 108), "Bare-premise condition", fill=(90, 90, 90), font=left_font)
         draw.text((205, 150), "Correct on diagonal: 308 / 420 items", fill=(90, 90, 90), font=ImageFont.truetype(font_path, 21))
         draw.text((1350, 108), "Statutory-identity-labelled condition", fill=(35, 95, 170), font=right_font)
