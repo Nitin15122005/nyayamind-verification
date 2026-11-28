@@ -18,6 +18,10 @@ on:
       - "research/paper/NYAYAMIND_PHASE3_PRIMARY_MANUSCRIPT.md"
       - "research/paper/NYAYAMIND_PHASE3_TITLE_PAGE.md"
       - "research/paper/build_submission_docs.py"
+      - "research/paper/build_blind_review_archive.py"
+      - "research/prototype/evaluation/scripts/reproduce_gold01_cluster_statistics.py"
+      - "research/prototype/outputs/gold01_*.jsonl"
+      - "research/prototype/outputs/gold01_clustered_analysis.json"
       - "research/prototype/results_phase3/figures/**"
       - "research/prototype/results_phase3/diagrams/**"
 
