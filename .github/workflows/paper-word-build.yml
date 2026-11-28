@@ -3,6 +3,7 @@ name: Build journal submission Word files
 on:
   pull_request:
     paths:
+      - ".github/workflows/paper-word-build.yml"
       - "research/paper/NYAYAMIND_PHASE3_PRIMARY_MANUSCRIPT.md"
       - "research/paper/NYAYAMIND_PHASE3_TITLE_PAGE.md"
       - "research/paper/build_submission_docs.py"
