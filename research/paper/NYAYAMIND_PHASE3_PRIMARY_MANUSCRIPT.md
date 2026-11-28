@@ -1,0 +1,233 @@
+# NyayaMind: Statutory-Identity-Aware Verification of AI-Generated Indian Legal Summaries
+
+**Manuscript type:** Research article — system architecture and controlled evaluation  
+**Status:** Consolidated working manuscript; not yet submission-ready  
+**Target venue:** *Artificial Intelligence and Law* (provisional; venue formatting and scope must be checked before submission)
+
+**Authors:** Vedant Tamboli, Nitin Sharma, Darshan Yadav  
+**Affiliations:** To be supplied and approved by all authors  
+**Corresponding author:** To be designated
+
+---
+
+## Abstract
+
+AI-generated summaries of judicial decisions may cite a statutory provision while omitting or misidentifying the statutory identity needed to interpret that citation. This creates a specific verification problem for natural-language-inference (NLI) systems: a claim that explicitly refers to “Section 302 of the Indian Penal Code” may be compared with retrieved statutory text that contains the provision's substance but not its Act and provision identifiers. We study a simple intervention in NyayaMind, a prototype pipeline for statutory-grounding checks in AI-generated Indian legal summaries. The intervention augments the verifier premise with structured statutory identity—provision type, provision number, and Act name—while leaving the retrieved statutory text and NLI model unchanged. On a controlled, deterministically constructed benchmark of 420 examples grouped around 59 source provisions, labelled premise framing increased accuracy from 0.7333 to 0.9714 and macro-F1 from 0.7487 to 0.9684. The paired comparison contained 100 examples correctly classified only under labelled framing and none correctly classified only under bare framing; a continuity-corrected McNemar test gave p = 4.16 × 10⁻²³. Cluster-aware bootstrap intervals also indicated a positive effect, although the benchmark's mechanically constructed labels and attribution-bearing examples limit the interpretation to the tested mechanism. In a separate paired natural-data experiment involving 209 claims, expanding the evidence pool from 59 to 136 statutory records increased evidence coverage from 63.16% to 70.33% (15 additional matched claims, no losses; McNemar p = 0.00030). This coverage result is not an accuracy measure. The system also incorporates typed provision matching, fail-closed correction gates, and re-verification, but observed correction shipping was rare and does not establish reliable legal correction. We present the work as a bounded engineering and evaluation study, not as lawyer-validated legal reasoning or a guarantee of legal correctness.
+
+**Keywords:** legal natural language processing; statutory grounding; claim verification; natural language inference; Indian law; evidence retrieval; selective correction
+
+## 1. Introduction
+
+Large language models can generate fluent summaries of judicial decisions while producing imprecise statutory references, associating a proposition with the wrong provision, or stating a proposition that is not supported by the cited text. These errors are consequential because the apparent plausibility of a legal summary can obscure a mismatch between the claim, the cited authority, and the retrieved statutory material.
+
+This paper studies a narrow part of that problem: verifying whether a citation-bearing proposition in an AI-generated Indian legal summary is supported by the statutory provision identified by the citation. The task is narrower than evaluating the legal correctness of an entire summary, deciding whether a provision applies to a particular case, or determining the legal outcome of litigation. In particular, a text-pair verifier can assess a relationship between supplied text strings; it cannot independently establish that the cited statute was in force on the relevant date, that the provision applies to the case facts, or that the summary faithfully represents the judgment.
+
+A practical difficulty arises when the claim contains statutory identity but the retrieved premise contains only provision text. For example, a generated claim may begin “According to Section 302 of the Indian Penal Code…”, while the premise supplied to an NLI model contains the text of Section 302 without an explicit Act or provision label. Even when the retrieved text is the intended provision, the two strings do not express the same identifying context. We investigate whether explicitly attaching the matched provision's identity to the premise improves NLI classification.
+
+NyayaMind implements this intervention within a staged pipeline: citation-bearing claim extraction, typed statutory-reference matching, retrieval of statutory text, NLI verification, and guarded selective correction. The main experimental contribution is an isolated comparison of bare and labelled premise framing using the same verifier, benchmark items, and underlying statutory text. A second result measures the effect of expanding the statutory evidence pool on natural-data evidence coverage. Other components—including parser changes, fuzzy retrieval alternatives, and correction safeguards—are reported as supporting engineering evaluations with appropriately limited claims.
+
+The paper makes three contributions:
+
+1. **A statutory-identity premise-framing intervention:** we test whether adding matched provision type, number, and Act identity to the NLI premise improves classification of citation-bearing claims, holding the verifier and statutory content constant.
+2. **A controlled paired evaluation:** we report per-class and aggregate results on 420 mechanically constructed examples, including condition-level outcomes and cluster-aware uncertainty estimates.
+3. **A bounded end-to-end system evaluation:** we describe the retrieval, parsing, and fail-closed correction architecture, and report a separate paired natural-data evidence-coverage result without treating unlabeled natural outputs as accuracy.
+
+The principal result is a controlled benchmark result. The natural-data evidence-coverage experiment is separate and does not independently validate the verifier's legal correctness.
+
+## 2. Related Work
+
+### 2.1 Fact verification and natural-language inference
+
+Fact-verification systems commonly separate evidence retrieval from the assessment of whether evidence supports, refutes, or is insufficient for a claim. FEVER formalized this structure at scale using evidence sentences and support/refutation/not-enough-information labels (Thorne et al., 2018). MultiNLI and subsequent NLI work provide general-purpose sentence-pair inference resources and models (Williams et al., 2018). DeBERTa and DeBERTa-v3 are representative pretrained architectures used for discriminative language understanding (He et al., 2021).
+
+NyayaMind uses an NLI model as one component in a constrained statutory-grounding pipeline. The paper does not propose a new NLI architecture or training objective. Its focus is the construction of the premise presented to an existing verifier when the hypothesis contains a typed statutory citation.
+
+### 2.2 Legal NLP and legal-domain evaluation
+
+Legal language understanding has been studied through multi-task benchmarks such as LexGLUE (Chalkidis et al., 2022) and task collections such as LegalBench (Guha et al., 2023). Legal-domain NLI has also been studied directly; for example, work on explainable NLI in the legal domain explores explanations for legal entailment decisions (Choi et al., 2023). These studies establish that legal text understanding and legal entailment are active research areas. Accordingly, NyayaMind's contribution should not be characterized as the first legal NLI system or as a general solution to legal reasoning.
+
+### 2.3 Indian legal question answering and retrieval
+
+Recent Indian legal NLP work includes AILQA, an evaluation of AI-driven legal question-answering systems for the Indian legal system (Nigam et al., 2026), and LegalAssist, a retrieval-augmented system for searching Indian court judgments with temporal and authority-aware retrieval components (Kanumuri et al., 2026). These systems address legal question answering or judgment retrieval, rather than the specific controlled comparison studied here: whether statutory identity should be made explicit in the NLI premise when verifying citation-bearing claims against retrieved provision text.
+
+Other retrieval-augmented legal systems, including work evaluated on European human-rights judgments, investigate chunking and retrieval strategies for legal corpora (Gurusamy et al., 2026). NyayaMind is complementary to that line of work: its primary experiment concerns the representation of statutory identity at the verification stage, not a new general-purpose retrieval algorithm.
+
+### 2.4 Positioning and novelty boundary
+
+The novelty claim is deliberately narrow. We evaluate a task-specific premise-construction intervention for statutory-identity alignment in NLI-based verification of AI-generated Indian legal summaries. We do not claim a new NLI model, a new general legal reasoning method, comprehensive Indian statutory coverage, or the first legal citation-verification architecture. Legal-domain NLI, legal retrieval, and Indian legal QA already exist; the distinction lies in the controlled analysis of statutory identity as part of the verifier premise and in the explicit separation of this result from natural-data coverage and correction outcomes.
+
+## 3. NyayaMind System Architecture
+
+### 3.1 Pipeline overview
+
+NyayaMind is organized as a sequence of stages:
+
+1. **Claim extraction:** identify citation-bearing statements in generated legal-summary text.
+2. **Typed reference parsing:** extract Act identity, provision type (for example, Section or Rule), and provision identifier.
+3. **Evidence matching and retrieval:** match the typed reference against a curated statutory evidence pool and retrieve the corresponding provision text.
+4. **NLI verification:** compare the claim hypothesis with the retrieved premise and classify the relationship.
+5. **Verdict application:** expose the verification result and confidence under configured thresholds and safety rules.
+6. **Selective correction:** for eligible flagged claims, request a narrowly scoped rewrite.
+7. **Re-verification and safety checks:** verify the proposed edit and reject it if it fails scope, citation, ordinal, or sibling-claim checks.
+8. **Final assembly:** retain accepted changes and preserve the original text when correction is rejected or cannot be validated.
+
+The baseline and modified systems use the same pipeline implementation and the same generation, verification, and correction model families. The primary baseline-to-modified comparison is therefore a configuration comparison within NyayaMind, not a comparison against an external legal-AI product.
+
+### 3.2 Typed statutory identity
+
+A statutory reference is represented using at least three fields: the Act name, provision type, and provision identifier. Provision type is material: a Section and a Rule are not interchangeable merely because they share a number or similar text. Candidate matching therefore treats typed identity as a constraint rather than allowing text similarity alone to override a type mismatch.
+
+The production evidence pool contains 136 usable statutory records: the original 59-record pool plus 78 verified unique supplemental records. An older artifact reports 137 records; the canonical Phase-3 package and fresh reproduction report 136, which is the value used here.
+
+### 3.3 Bare and labelled verifier premises
+
+In the bare condition, the NLI premise consists of the matched statutory text. In the labelled condition, the premise is prefixed with the matched statutory identity (provision type, identifier, and Act name), while retaining the same underlying statutory text. The claim hypothesis, verifier model, classification labels, and benchmark examples remain unchanged.
+
+The intervention supplies identity metadata already associated with the retrieved record. It does not add new statutory propositions or independently validate the legal correctness of the record. The experiment tests whether making the identity explicit improves the model's classification of citation-bearing hypotheses.
+
+### 3.4 Selective correction and fail-closed behavior
+
+Correction is separate from verification. A flagged claim is not automatically rewritten merely because the verifier returns a contradiction or low-confidence result. The correction stage targets a limited claim span and is followed by re-verification and safety checks. The pipeline excludes NO_EVIDENCE cases from correction and uses scope and sibling-regression checks to prevent a local rewrite from silently altering unrelated content.
+
+The correction experiments show that these safeguards frequently reject proposed edits. This is intentional fail-closed behavior, but it also means the current evidence does not support a claim that NyayaMind reliably repairs legal errors. The correction component is described as a guarded prototype mechanism, not an autonomous legal editor.
+
+## 4. Experimental Methodology
+
+### 4.1 Research questions
+
+- **RQ1:** Does adding typed statutory identity to the NLI premise improve classification on a controlled benchmark of citation-bearing statutory claims?
+- **RQ2:** Does expanding the statutory evidence pool increase the proportion of natural-data claims for which a matching provision record is available?
+- **RQ3:** What do the parser, retrieval, and correction experiments establish about the operational limits of the prototype?
+
+### 4.2 Models and configuration
+
+The Phase-3 baseline and modified systems use Qwen2.5-7B-Instruct for generation and correction, and MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli for NLI verification. Both systems use the same model families; the main verifier experiment changes premise framing rather than model architecture. The production configuration also uses the expanded evidence pool, assertion-span atomic scope checking, narrow re-verification, and narrow primary hypotheses. The assertion-span primary hypothesis and assertion-aware correction were evaluated but were not promoted to production.
+
+A reproducibility limitation is that the original production loading code did not pin exact model-weight revisions for the Qwen2.5 and DeBERTa models. The separate research_v2 comparison does pin revisions for its Qwen3 and ModernBERT models, but that is a secondary model-selection study and is not the primary experiment reported here. Model revision and environment metadata should be frozen and disclosed for any new submission-time rerun.
+
+### 4.3 GOLD-01 controlled benchmark
+
+GOLD-01 contains 420 mechanically constructed examples organized around 59 source-provision clusters and eight experimental conditions. The conditions vary whether the hypothesis includes a statutory attribution prefix, whether the claim is verbatim or paraphrased, whether it is negated, whether it refers to another provision, and whether it contains an extraneous procedural addition. Expected labels are constructed from the benchmark rules; they are not supplied by independent lawyers.
+
+The same 420 items are evaluated in both premise-framing conditions. The underlying statutory text, verifier model, and evaluation labels are held constant. The three NLI classes are ENTAILED, CONTRADICTED, and NOT_ENOUGH_INFORMATION. We report accuracy, macro-F1, and class-specific metrics. Paired correctness outcomes are compared using McNemar's test; cluster-aware bootstrap intervals and a cluster sign-flip test are also reported to account for shared source-provision structure.
+
+Because the benchmark is deterministic and constructed to test attribution alignment, it is best interpreted as a controlled mechanism test. In particular, attribution-bearing examples deliberately expose the information absent from a bare premise. The results do not constitute external validation on naturally occurring lawyer-labelled claims.
+
+### 4.4 Natural-data evidence-coverage experiment
+
+A separate paired natural-data experiment evaluates 209 extracted claims from 50 generated case summaries against two evidence-pool configurations: the original 59-record pool and the expanded 136-record pool. The outcome is whether a claim obtains a matching evidence record. The experiment reports coverage counts and a paired test of changes in the binary coverage outcome.
+
+The natural-data claims do not have independent legal correctness labels. Consequently, evidence coverage is not verifier accuracy, legal correctness, precision, or recall. The evidence-pool comparison also does not isolate every production change: its reported coverage contrast is specifically the 59-record versus 136-record evidence-pool comparison, while other production configuration changes are documented separately.
+
+### 4.5 Supporting component evaluations
+
+The parser reparse experiment evaluates 30 documents and records whether claims with usable evidence increase. Retrieval-method comparison uses 21 expected matches and nine adversarial near-matches. Correction outcomes are reported as exact counts, with natural and synthetic populations kept separate. Component tests and reproducibility records are drawn from the canonical Phase-3 package.
+
+## 5. Results
+
+### 5.1 RQ1: Controlled verifier benchmark
+
+| Metric | Bare premise | Labelled premise |
+|---|---:|---:|
+| Accuracy | 0.7333 (308/420) | 0.9714 (408/420) |
+| Macro-F1 | 0.7487 | 0.9684 |
+| ENTAILED recall | 0.5000 | 1.0000 |
+| CONTRADICTED recall | 0.8729 | 0.9322 |
+| NOT_ENOUGH_INFORMATION recall | 0.9576 | 0.9661 |
+
+The paired item outcomes comprise 100 examples correctly classified only under labelled framing, zero correctly classified only under bare framing, 308 correct under both, and 12 incorrect under both. The continuity-corrected McNemar statistic is 98.01 (p = 4.16 × 10⁻²³); the exact sign test gives p = 1.58 × 10⁻³⁰. The cluster bootstrap 95% confidence interval for the accuracy improvement is [0.2175, 0.2507]. Equal-cluster accuracy increases from 0.7394 to 0.9732, and the cluster sign-flip test gives p = 0.00001 over 100,000 permutations. The corresponding macro-F1 improvement has a cluster bootstrap 95% interval of [0.2065, 0.2354].
+
+The condition-level breakdown clarifies the mechanism. In the two attribution-bearing entailment conditions, the bare premise correctly classifies 0/59 and 0/33 examples, while the labelled premise correctly classifies 59/59 and 33/33. For the attribution-bearing negated condition, labelled framing corrects seven examples (48/59 to 55/59) without regressions. Verbatim and paraphrase conditions without attribution prefixes are already classified correctly in both arms. There are no labelled-only regressions in the paired set.
+
+This pattern is consistent with the proposed mechanism: explicit statutory identity supplies premise context that is present in the citation-bearing hypothesis but absent from the bare statutory text. It is not evidence that the model has acquired general legal reasoning ability. Because benchmark construction intentionally creates the attribution mismatch, the large effect should be interpreted as evidence for the tested representation problem, not as an estimate of performance gains on arbitrary legal summaries.
+
+### 5.2 RQ2: Natural-data evidence coverage
+
+On the 209-claim paired natural-data set, the 59-record evidence pool matches 132 claims (63.16%), while the 136-record pool matches 147 claims (70.33%). The expanded pool therefore adds 15 matched claims, with zero previously matched claims lost. The paired McNemar test gives a continuity-corrected statistic of 13.07 (p = 0.00030).
+
+This is an increase in evidence availability within the evaluated case set. It does not show that the matched text is legally applicable, that the generated claim is true, or that the verifier's decisions are accurate. The natural-data result is therefore reported as evidence coverage only.
+
+### 5.3 RQ3: Supporting component results
+
+**Parser.** In a 30-document reparse comparison, six documents gained claims with usable evidence, 24 were unchanged, and none worsened. The exact two-sided sign test gives p = 0.03125. This result is bounded by the historical nature of the pre-fix parser comparison: the old parser source was not independently re-executed during the final reproducibility pass.
+
+**Retrieval.** On 21 expected matches and nine adversarial near-matches, Jaccard matching accepted 19/21 expected matches and correctly rejected 9/9 near-matches. BM25 accepted 21/21 expected matches but rejected only 3/9 near-matches; sentence embeddings accepted 21/21 but rejected only 2/9. Jaccard was retained for production because of its better observed rejection behavior on this small, specific adversarial set. These results do not establish that Jaccard is generally superior to BM25 or embedding retrieval.
+
+**Correction and safety.** Across 132 recorded correction attempts, no unsafe correction was shipped within the tested categories. The cumulative natural-data history records one shipped correction in 56 attempts; the project-wide 132-attempt denominator combines historical and fresh natural/synthetic attempts and is a safety roll-up, not a natural-data success rate. In a targeted natural-data replay, one correction was accepted; other attempts were rejected by scope or re-verification gates. In a paired replay of ten triggered cases, both legacy and assertion-aware correction shipped zero corrections. Thus, assertion-aware correction did not demonstrate a higher shipping rate in that evaluation. The zero-unsafe observation is bounded to the tested attempts and safety categories; it is not a formal guarantee.
+
+**Reproducibility.** The final reproducibility matrix records 205 component/regression tests reproduced on CPU and GPU, and the 209-claim paired evidence experiment reproduced through both CPU and GPU stages. GOLD-01 and GOLD-02 were reproduced on CPU. Some historical results remain unrecoverable or historical-only, including the cumulative 1/56 correction roll-up and a narrow re-verification result with insufficient raw per-case data. These exceptions are retained rather than reconstructed speculatively. The reported 205 tests are the reproduced suite count; a separate component matrix contains 289 checks whose groups overlap and must not be described as 289 independent tests.
+
+## 6. Discussion
+
+### 6.1 Why statutory identity matters to the verifier premise
+
+The controlled result suggests that premise construction is not a neutral preprocessing choice when a hypothesis contains a statutory citation. If the hypothesis identifies a provision by Act and number, but the premise omits those identifiers, the NLI model is asked to infer a relationship across differently contextualized strings. Prefixing the premise with the matched typed identity reduces that representational mismatch.
+
+The result is strongest as a demonstration of a specific failure mode and intervention. It does not show that all legal NLI errors arise from missing statutory identity, nor that identity labels can compensate for incorrect retrieval. If the underlying Act or provision match is wrong, adding its identity may reinforce an incorrect premise. Typed matching and evidence provenance therefore remain essential parts of the pipeline.
+
+### 6.2 Evidence coverage is a distinct system property
+
+The natural-data experiment indicates that expanding the evidence pool can make more claims matchable. This is operationally useful, but evidence availability and evidence correctness are different properties. A retrieved record may be outdated, inapplicable, or otherwise unsuitable for the claim. The absence of independent labels prevents an accuracy interpretation. Future work should evaluate evidence relevance and historical applicability against judgment texts and dates, with independent legal review.
+
+### 6.3 Correction is guarded, but not yet effective at scale
+
+The correction pipeline is deliberately conservative. Its safety gates reject edits that exceed scope or fail re-verification. The observed zero unsafe shipments is encouraging within the tested set, but the low number of accepted natural-data corrections and the null paired result for assertion-aware correction show that the system has not demonstrated reliable correction at scale. The correct interpretation is that the prototype contains fail-closed safeguards, not that it autonomously fixes legal errors.
+
+### 6.4 Generalization and alternative explanations
+
+GOLD-01 is a controlled, mechanically constructed benchmark with 59 source-provision clusters. The paired design controls the verifier, statutory text, and examples, but the benchmark's attribution-bearing conditions are intentionally constructed to expose the tested mismatch. A further negative-control experiment would strengthen causal interpretation by comparing correct identity, incorrect identity, and identity-only premises. Such an experiment is not reported as completed in this paper.
+
+The natural-data evidence-coverage experiment is based on 50 generated case summaries and one bounded evidence corpus. The natural-data premise-framing replay is not treated as confirmatory evidence here: it used full-sentence hypotheses rather than the later production narrow-primary-hypothesis configuration, includes repeated case IDs across batches, and has bundled-sentence dependencies. Its observed verdict shifts are therefore qualitative and exploratory, not a confirmatory natural-data validation of the GOLD-01 effect.
+
+### 6.5 Practical implications
+
+For systems that verify citation-bearing claims against retrieved statutes, the identity of the provision should be represented explicitly and checked independently of semantic similarity. Provision type, Act identity, and provision number should be treated as structured constraints. An NLI score should remain one signal in a pipeline that preserves evidence provenance, abstains when evidence is unavailable, and rejects unverified corrections.
+
+## 7. Limitations and Threats to Validity
+
+1. **Constructed benchmark labels.** GOLD-01 labels are deterministically generated from construction rules, not independently annotated by lawyers. The benchmark supports a controlled mechanism test, not a legal-correctness claim.
+2. **Limited source clusters.** The 420 examples derive from 59 source-provision clusters. Cluster-aware inference is reported, but the number and diversity of source provisions remain limited.
+3. **No lawyer-validated gold standard for the primary experiments.** Natural-data claims have no independent correctness labels. The evidence-coverage result cannot be interpreted as accuracy or legal validity.
+4. **Bounded evidence corpus.** The production evidence pool contains 136 usable statutory records. Results do not establish comprehensive coverage of Indian legislation, amendments, repeals, or historical versions.
+5. **Retrieval identity errors remain possible.** Premise labelling depends on the correctness of the upstream Act/provision match. A wrong match can produce a confidently miscontextualized premise.
+6. **Model revision pinning.** Exact weight revisions for the original production Qwen2.5 and DeBERTa models were not pinned in the original production loading code. This weakens exact environment reconstruction and should be corrected for future reruns.
+7. **Correction sample size and effectiveness.** Natural correction acceptance is rare; the paired assertion-aware replay shipped no corrections in either arm. Zero unsafe shipments applies only to tested attempts and categories.
+8. **Parser limitations.** Some bundled statutory references cannot be narrowed reliably to individual assertions. The natural-data premise-framing replay also repeats full sentences across provision-specific claim records for some bundled sentences.
+9. **No comprehensive external validation.** No independent cross-corpus, cross-jurisdiction, or prospective evaluation has been performed.
+10. **No formal safety guarantee.** The system has not undergone a comprehensive independently designed red-team evaluation covering all possible legal hallucination and semantic-preservation failures.
+
+## 8. Conclusion
+
+This study evaluates statutory-identity-aware premise framing in an NLI-based pipeline for checking citation-bearing claims in AI-generated Indian legal summaries. On a controlled 420-example benchmark, adding provision type, number, and Act identity to the verifier premise substantially improved classification relative to a bare statutory-text premise. In a separate paired natural-data experiment, expanding the evidence pool from 59 to 136 records increased evidence coverage from 63.16% to 70.33%. These findings support explicit statutory identity as a useful premise-construction intervention and evidence-pool expansion as a means of increasing match availability in the evaluated corpus.
+
+The findings do not establish legal correctness, lawyer validation, broad generalization, or reliable autonomous correction. NyayaMind should therefore be understood as a research prototype for statutory-grounding verification with bounded empirical support and explicit fail-closed safeguards. Future work should add negative-control identity experiments, pin all model revisions, evaluate against independently reviewed claims linked to judgment texts and dates, and test on external statutory and case corpora.
+
+## Data, Code, and Reproducibility Statement
+
+The implementation and experiment artifacts are maintained in the NyayaMind repository. The canonical Phase-3 results package is located at `research/prototype/results_phase3/`; it includes the result narrative, research-claim ledger, limitations, figures, tables, and source maps. The final reproducibility matrix is `research/prototype/evaluation/reports/FINAL_REPRODUCIBILITY_MATRIX.md`. The benchmark fixture and its canonical SHA-256 are recorded in `research/prototype/evaluation/MANIFEST.md`. Any public release should preserve the distinction between constructed benchmark labels, natural-data coverage metrics, and provisional annotations.
+
+## Ethics and Responsible Use
+
+NyayaMind is a research prototype and must not be presented as a substitute for qualified legal advice, legal research, or professional review. No claim of lawyer-validated legal correctness is made. The natural-data experiments use generated summaries and a bounded statutory evidence pool; they do not independently validate case-specific applicability or historical statutory force. Any future human evaluation should document reviewer qualifications, annotation instructions, adjudication, consent or authorization, and data-handling safeguards.
+
+## Author Contributions
+
+**To be completed and approved by all authors.** Contributions must reflect work actually performed; do not infer roles from repository activity alone.
+
+## Funding, Conflicts of Interest, and Acknowledgements
+
+**To be completed by the authors.** State “no external funding” or “no competing interests” only if all authors confirm those statements.
+
+## References
+
+- Chalkidis, I., Jana, A., Hartung, D., Bommarito, M., Androutsopoulos, I., Katz, D., & Aletras, N. (2022). LexGLUE: A benchmark dataset for legal language understanding in English. *Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics*, 4310–4330. https://doi.org/10.18653/v1/2022.acl-long.297
+- Choi, et al. (2023). Explainable natural language inference in the legal domain via text generation. *Transactions of the Japanese Society for Artificial Intelligence, 38*(3). https://doi.org/10.1527/tjsai.38-3_C-MB6
+- Guha, N., Nyarko, J., Ho, D. E., Ré, C., Chilton, A., et al. (2023). LegalBench: A collaboratively built benchmark for measuring legal reasoning in large language models. *Advances in Neural Information Processing Systems, 36*. https://doi.org/10.52202/075280-1915
+- Gurusamy, et al. (2026). RAG-LegalAssist: A retrieval-augmented framework with adaptive hybrid legal chunking for high-precision legal retrieval. *Scientific Reports*. https://doi.org/10.1038/s41598-026-78710-z
+- He, P., Liu, X., Gao, J., & Chen, W. (2021). DeBERTa: Decoding-enhanced BERT with disentangled attention. *International Conference on Learning Representations*. https://arxiv.org/abs/2006.03654
+- Kanumuri, et al. (2026). LegalAssist: A temporally aware retrieval-augmented generation system for searching Indian court judgments. *Engineering Proceedings, 143*(1), 86. https://doi.org/10.3390/engproc2026143086
+- Nigam, et al. (2026). AILQA: Evaluating AI-driven legal question answering systems for the Indian legal system. *Artificial Intelligence and Law*. https://doi.org/10.1007/s10506-026-09537-2
+- Thorne, J., Vlachos, A., Christodoulopoulos, C., & Mittal, A. (2018). FEVER: A large-scale dataset for fact extraction and verification. *Proceedings of NAACL-HLT 2018*, 809–819. https://doi.org/10.18653/v1/N18-1074
+- Williams, A., Nangia, N., & Bowman, S. R. (2018). A broad-coverage challenge corpus for sentence understanding through inference. *Proceedings of NAACL-HLT 2018*, 1112–1122. https://doi.org/10.18653/v1/N18-1101
+
+**Bibliographic verification required before submission:** confirm complete author lists, page ranges, volume/issue details, and publication metadata for references currently abbreviated with “et al.” Add any further directly relevant Indian statutory retrieval, legal citation resolution, and legal hallucination literature identified in the final systematic search.
