@@ -156,7 +156,7 @@ This pattern is consistent with the proposed mechanism: explicit statutory ident
 
 ![GOLD-01 confusion matrices for bare and labelled premises](../prototype/results_phase3/figures/02_verifier/F04_gold01_confusion_matrices.png)
 
-**Fig. 3** Confusion matrices for the three benchmark classes under the two premise-framing conditions
+**Fig. 3** Confusion matrices for the three benchmark classes under bare-premise (left) and statutory-identity-labelled (right) conditions
 
 ### 5.2 RQ2: Natural-data evidence coverage
 
@@ -164,7 +164,7 @@ On the 209-claim paired natural-data set, the 59-record evidence pool matches 13
 
 ![Paired natural-data evidence coverage with 59-record and 136-record pools](../prototype/results_phase3/figures/03_evidence_retrieval/F06_evidence_coverage_209_paired.png)
 
-**Fig. 4** Evidence coverage on the same 209 claims. Coverage is evidence availability, not correctness or verifier accuracy
+**Fig. 4** Evidence coverage on the paired 209-claim set: (a) match rate for the 59- and 136-record pools; (b) paired per-claim outcomes. Coverage is evidence availability, not correctness or verifier accuracy
 
 This is an increase in evidence availability within the evaluated case set. It does not show that the matched text is legally applicable, that the generated claim is true, or that the verifier's decisions are accurate. The natural-data result is therefore reported as evidence coverage only.
 
