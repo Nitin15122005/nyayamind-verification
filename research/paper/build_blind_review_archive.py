@@ -25,7 +25,7 @@ IDENTIFIERS = ("NyayaMind", "NyayaRAG", "Vedant Tamboli", "Nitin Sharma", "Darsh
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--output", type=Path, default=Path("dist/submission/blind_review_archive.zip"))
+    ap.add_argument("--output", type=Path, default=Path("dist/submission/ESM_1.zip"))
     args = ap.parse_args()
 
     work = args.output.parent / "blind_review_archive"
