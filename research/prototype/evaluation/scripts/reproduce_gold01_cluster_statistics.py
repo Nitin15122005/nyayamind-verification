@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reproduce NyayaMind GOLD-01 cluster-aware statistics from saved paired predictions.
+"""Reproduce GOLD-01 cluster-aware statistics from saved paired predictions.
 
 Inputs are the canonical bare/labeled JSONL files. The cluster unit is evidence_key.
 Bootstrap: resample the 59 evidence_key clusters with replacement; compute the
@@ -17,21 +17,6 @@ from collections import defaultdict
 from pathlib import Path
 
 LABELS = ("ENTAILED", "CONTRADICTED", "NOT_ENOUGH_INFORMATION")
-EXPECTED = {
-    "n_items_per_arm": 420,
-    "n_clusters": 59,
-    "bare_item_accuracy": 0.7333333333333333,
-    "labeled_item_accuracy": 0.9714285714285714,
-    "bare_equal_cluster_accuracy": 0.739406779661017,
-    "labeled_equal_cluster_accuracy": 0.9731638418079096,
-    "equal_cluster_accuracy_difference": 0.23375706214689265,
-    "equal_cluster_accuracy_difference_95pct_bootstrap_ci": [0.21751412429378528, 0.2507062146892655],
-    "paired_cluster_sign_flip_p_two_sided": 9.99990000099999e-06,
-    "macro_f1_bare_item_pooled": 0.7486646586649771,
-    "macro_f1_labeled_item_pooled": 0.9683612674297156,
-    "macro_f1_difference_95pct_cluster_bootstrap_ci": [0.20653312123524167, 0.2353842738172675],
-}
-
 def load_rows(path: Path):
     rows = {}
     with path.open(encoding="utf-8") as f:
@@ -74,8 +59,10 @@ def main():
     ap.add_argument("--bootstrap", type=int, default=20000)
     ap.add_argument("--permutations", type=int, default=100000)
     ap.add_argument("--seed", type=int, default=20261104)
+    ap.add_argument("--reference", type=Path, default=Path("research/prototype/outputs/gold01_clustered_analysis.json"))
     ap.add_argument("--output", type=Path)
     args = ap.parse_args()
+    reference = json.loads(args.reference.read_text(encoding="utf-8"))
 
     bare = load_rows(args.bare)
     labeled = load_rows(args.labeled)
@@ -93,7 +80,7 @@ def main():
         clusters[b["evidence_key"]].append(key)
 
     cluster_names = sorted(clusters)
-    if len(ids) != EXPECTED["n_items_per_arm"] or len(cluster_names) != EXPECTED["n_clusters"]:
+    if len(ids) != reference["n_items_per_arm"] or len(cluster_names) != reference["n_clusters"]:
         raise ValueError(f"Unexpected benchmark dimensions: n={len(ids)}, clusters={len(cluster_names)}")
 
     per_cluster = []
@@ -161,9 +148,17 @@ def main():
         "equal_cluster_accuracy_difference": observed,
         "macro_f1_bare_item_pooled": bare_f1,
         "macro_f1_labeled_item_pooled": labeled_f1,
+        "paired_cluster_sign_flip_p_two_sided": p_value,
     }
-    failed = [k for k, v in checks.items() if not close(v, EXPECTED[k], 1e-9)]
-    result["point_estimate_checks_against_saved_record"] = "PASS" if not failed else "FAIL: " + ", ".join(failed)
+    failed = [k for k, v in checks.items() if not close(v, reference[k], 1e-9)]
+    interval_checks = {
+        "equal_cluster_accuracy_difference_95pct_bootstrap_ci": result["equal_cluster_accuracy_difference_95pct_bootstrap_ci"],
+        "macro_f1_difference_95pct_cluster_bootstrap_ci": result["macro_f1_difference_95pct_cluster_bootstrap_ci"],
+    }
+    for key, values in interval_checks.items():
+        if not all(close(a, b, 1e-9) for a, b in zip(values, reference[key])):
+            failed.append(key)
+    result["checks_against_saved_record"] = "PASS" if not failed else "FAIL: " + ", ".join(failed)
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
