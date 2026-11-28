@@ -15,7 +15,7 @@ This paper studies a narrow part of that problem: verifying whether a citation-b
 
 A practical difficulty arises when the claim contains statutory identity but the retrieved premise contains only provision text. For example, a generated claim may begin “According to Section 302 of the Indian Penal Code…”, while the premise supplied to an NLI model contains the text of Section 302 without an explicit Act or provision label. Even when the retrieved text is the intended provision, the two strings do not express the same identifying context. We investigate whether explicitly attaching the matched provision's identity to the premise improves NLI classification.
 
-the proposed system implements this intervention within a staged pipeline: citation-bearing claim extraction, typed statutory-reference matching, retrieval of statutory text, NLI verification, and guarded selective correction. The main experimental contribution is an isolated comparison of bare and labelled premise framing using the same verifier, benchmark items, and underlying statutory text. A second result measures the effect of expanding the statutory evidence pool on natural-data evidence coverage. Other components—including parser changes, fuzzy retrieval alternatives, and correction safeguards—are reported as supporting engineering evaluations with appropriately limited claims.
+The proposed system implements this intervention within a staged pipeline: citation-bearing claim extraction, typed statutory-reference matching, retrieval of statutory text, NLI verification, and guarded selective correction. The main experimental contribution is an isolated comparison of bare and labelled premise framing using the same verifier, benchmark items, and underlying statutory text. A second result measures the effect of expanding the statutory evidence pool on natural-data evidence coverage. Other components—including parser changes, fuzzy retrieval alternatives, and correction safeguards—are reported as supporting engineering evaluations with appropriately limited claims.
 
 The paper makes three contributions:
 
@@ -31,7 +31,7 @@ The principal result is a controlled benchmark result. The natural-data evidence
 
 Fact-verification systems commonly separate evidence retrieval from the assessment of whether evidence supports, refutes, or is insufficient for a claim. FEVER formalized this structure at scale using evidence sentences and support/refutation/not-enough-information labels (Thorne et al., 2018). MultiNLI provided a broad-coverage resource for sentence-pair inference (Williams et al., 2018). DeBERTa-v3 is a representative pretrained architecture for discriminative language understanding (He et al., 2021).
 
-the proposed system uses an NLI model as one component in a constrained statutory-grounding pipeline. The paper does not propose a new NLI architecture or training objective. Its focus is the construction of the premise presented to an existing verifier when the hypothesis contains a typed statutory citation.
+The proposed system uses an NLI model as one component in a constrained statutory-grounding pipeline. The paper does not propose a new NLI architecture or training objective. Its focus is the construction of the premise presented to an existing verifier when the hypothesis contains a typed statutory citation.
 
 ### 2.2 Legal NLP and legal-domain evaluation
 
