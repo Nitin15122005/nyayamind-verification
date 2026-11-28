@@ -89,6 +89,7 @@ def configure_document(doc, title):
         style._element.rPr.rFonts.set(qn("w:eastAsia"), "Times New Roman")
         style.font.size = Pt(size)
         style.font.bold = True
+        style.font.color.rgb = RGBColor(0, 0, 0)
         style.paragraph_format.keep_with_next = True
     caption = doc.styles["Caption"]
     caption.font.name = "Times New Roman"
@@ -255,9 +256,16 @@ def sanitize_figure(image_path: Path, output_dir: Path) -> Path:
     image = Image.open(image_path).convert("RGB")
     width, height = image.size
     name = image_path.name
+    output_names = {
+        "D04_complete_pipeline.png": "Fig1.png",
+        "F02_gold01_accuracy_macro_f1.png": "Fig2.png",
+        "F04_gold01_confusion_matrices.png": "Fig3.png",
+        "F06_evidence_coverage_209_paired.png": "Fig4.png",
+    }
+    output_name = output_names.get(name, name)
     if name == "D04_complete_pipeline.png":
         # Replace the dense source diagram with a larger, anonymous, legible pipeline figure.
-        return draw_pipeline_figure(output_dir / name)
+        return draw_pipeline_figure(output_dir / output_name)
     elif name == "F02_gold01_accuracy_macro_f1.png":
         # Retain plotted data and model/threshold context; remove source-path footer.
         image = image.crop((0, 0, width, height - 100))
@@ -290,7 +298,7 @@ def sanitize_figure(image_path: Path, output_dir: Path) -> Path:
                   fill=(65, 65, 65), font=font)
         image = image.crop((0, 0, width, height - 105))
     output_dir.mkdir(parents=True, exist_ok=True)
-    output_path = output_dir / name
+    output_path = output_dir / output_name
     image.save(output_path, format="PNG", optimize=True)
     return output_path
 
