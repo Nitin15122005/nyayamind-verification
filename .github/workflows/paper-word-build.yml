@@ -47,7 +47,7 @@ jobs:
         run: python research/paper/build_submission_docs.py --output-dir dist/submission
 
       - name: Build anonymized reproducibility archive
-        run: python research/paper/build_blind_review_archive.py --output dist/submission/blind_review_archive.zip
+        run: python research/paper/build_blind_review_archive.py --output dist/submission/ESM_1.zip
 
       - name: Upload Word submission files
         uses: actions/upload-artifact@v4
