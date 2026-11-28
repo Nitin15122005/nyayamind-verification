@@ -45,4 +45,5 @@ jobs:
           path: |
             dist/submission/anonymous_manuscript.docx
             dist/submission/title_page.docx
+            dist/submission/figures/*.png
           if-no-files-found: error
