@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Build double-anonymous Word submission files from the Markdown source."""
+"""Build double-anonymous Word submission files from the Markdown source.
+
+The CI workflow installs python-docx and Pillow, embeds the canonical project figures,
+and uploads the anonymous manuscript and separate title page as a review artifact.
+"""
 from __future__ import annotations
 
 import argparse
