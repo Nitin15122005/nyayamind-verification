@@ -82,7 +82,7 @@ The baseline and modified systems use the same pipeline implementation and the s
 
 A statutory reference is represented using at least three fields: the Act name, provision type, and provision identifier. Provision type is material: a Section and a Rule are not interchangeable merely because they share a number or similar text. Candidate matching therefore treats typed identity as a constraint rather than allowing text similarity alone to override a type mismatch.
 
-The production evidence pool contains 136 usable statutory records: the original 59-record pool plus 78 verified unique supplemental records. An older artifact reports 137 records; the canonical Phase-3 package and fresh reproduction report 136, which is the value used here.
+The production evidence pool contains 136 usable statutory records after merging the original 59-record usable set with the v1 supplement. Reconciliation of the canonical files shows 78 usable records in the v1 file, of which one replaces an already-usable key; the merged set therefore adds 77 keys net. Those 77 net additions comprise 75 genuinely new citation keys and two corrected keys that were not usable in v0. A third corrected key replaces an already-usable v0 record. The merged unique usable count is therefore 59 + 77 = 136. An older artifact reports 137; the count used here is independently reconstructed from the canonical record and audit files using the loader's key-replacement rule.
 
 ### 3.3 Bare and labelled verifier premises
 
@@ -122,7 +122,7 @@ Because the benchmark is deterministic and constructed to test attribution align
 
 A separate paired natural-data experiment evaluates 209 extracted claims from 50 generated case summaries against two evidence-pool configurations: the original 59-record pool and the expanded 136-record pool. The outcome is whether a claim obtains a matching evidence record. The experiment reports coverage counts and a paired test of changes in the binary coverage outcome.
 
-The natural-data claims do not have independent legal correctness labels. Consequently, evidence coverage is not verifier accuracy, legal correctness, precision, or recall. The evidence-pool comparison also does not isolate every production change: its reported coverage contrast is specifically the 59-record versus 136-record evidence-pool comparison, while other production configuration changes are documented separately.
+The natural-data claims do not have independent legal correctness labels. Consequently, evidence coverage is not verifier accuracy, legal correctness, precision, or recall. The evidence-pool comparison also does not isolate every production change: its reported coverage contrast is specifically the 59-record versus 136-record evidence-pool comparison, while other production configuration changes are documented separately. The merged count is based on unique usable citation keys after applying v1 corrections and audit-verdict filtering, not on simply adding the raw record counts of the two files.
 
 ### 4.6 Generative AI assistance in the research workflow
 
