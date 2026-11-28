@@ -221,12 +221,12 @@ NyayaMind is a research prototype and must not be presented as a substitute for 
 ## References
 
 - Chalkidis, I., Jana, A., Hartung, D., Bommarito, M., Androutsopoulos, I., Katz, D., & Aletras, N. (2022). LexGLUE: A benchmark dataset for legal language understanding in English. *Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics*, 4310–4330. https://doi.org/10.18653/v1/2022.acl-long.297
-- Choi, et al. (2023). Explainable natural language inference in the legal domain via text generation. *Transactions of the Japanese Society for Artificial Intelligence, 38*(3). https://doi.org/10.1527/tjsai.38-3_C-MB6
+- Choi, J., Honda, U., Watanabe, T., & Inui, K. (2023). Explainable natural language inference in the legal domain via text generation. *Transactions of the Japanese Society for Artificial Intelligence, 38*(3), C-MB6_1–11. https://doi.org/10.1527/tjsai.38-3_C-MB6
 - Guha, N., Nyarko, J., Ho, D. E., Ré, C., Chilton, A., et al. (2023). LegalBench: A collaboratively built benchmark for measuring legal reasoning in large language models. *Advances in Neural Information Processing Systems, 36*. https://doi.org/10.52202/075280-1915
-- Gurusamy, et al. (2026). RAG-LegalAssist: A retrieval-augmented framework with adaptive hybrid legal chunking for high-precision legal retrieval. *Scientific Reports*. https://doi.org/10.1038/s41598-026-78710-z
+- Gurusamy, B. M., Sathwik, N., Balaji, T., Koushik, V., & Reddy, N. L. J. (2026). RAG-LegalAssist: A retrieval-augmented framework with adaptive hybrid legal chunking for high-precision legal retrieval. *Scientific Reports*. https://doi.org/10.1038/s41598-026-78710-z
 - He, P., Liu, X., Gao, J., & Chen, W. (2021). DeBERTa: Decoding-enhanced BERT with disentangled attention. *International Conference on Learning Representations*. https://arxiv.org/abs/2006.03654
-- Kanumuri, et al. (2026). LegalAssist: A temporally aware retrieval-augmented generation system for searching Indian court judgments. *Engineering Proceedings, 143*(1), 86. https://doi.org/10.3390/engproc2026143086
-- Nigam, et al. (2026). AILQA: Evaluating AI-driven legal question answering systems for the Indian legal system. *Artificial Intelligence and Law*. https://doi.org/10.1007/s10506-026-09537-2
+- Kanumuri, H. V., Pradyun, J., Moganty, S., Bhardwaj, R. R., & Goyal, N. (2026). LegalAssist: A temporally aware retrieval-augmented generation system for searching Indian court judgments. *Engineering Proceedings, 143*(1), 86. https://doi.org/10.3390/engproc2026143086
+- Nigam, S. K., Mishra, S. K., Shallum, N., Ghosh, K., & Bhattacharya, A. (2026). AILQA: Evaluating AI-driven legal question answering systems for the Indian legal system. *Artificial Intelligence and Law*. https://doi.org/10.1007/s10506-026-09537-2
 - Thorne, J., Vlachos, A., Christodoulopoulos, C., & Mittal, A. (2018). FEVER: A large-scale dataset for fact extraction and verification. *Proceedings of NAACL-HLT 2018*, 809–819. https://doi.org/10.18653/v1/N18-1074
 - Williams, A., Nangia, N., & Bowman, S. R. (2018). A broad-coverage challenge corpus for sentence understanding through inference. *Proceedings of NAACL-HLT 2018*, 1112–1122. https://doi.org/10.18653/v1/N18-1101
 
