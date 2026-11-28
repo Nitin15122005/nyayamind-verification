@@ -259,11 +259,9 @@ During preparation of this manuscript, the authors used ChatGPT (OpenAI; GPT-6; 
 - Kim, M.-Y., Rabelo, J., & Goebel, R. (2019). Statute law information retrieval and entailment. In *Proceedings of the Seventeenth International Conference on Artificial Intelligence and Law* (pp. 283–289). ACM. https://doi.org/10.1145/3322640.3326742
 - Kim, M.-Y., Rabelo, J., Okeke, K., et al. (2022). Legal information retrieval and entailment based on BM25, transformer and semantic thesaurus methods. *The Review of Socionetwork Strategies, 16*, 157–174. https://doi.org/10.1007/s12626-022-00103-1
 - Magesh, V., Surani, F., Dahl, M., Suzgun, M., Manning, C. D., & Ho, D. E. (2025). Hallucination-free? Assessing the reliability of leading AI legal research tools. *Journal of Empirical Legal Studies, 22*(2), 216–242. https://doi.org/10.1111/jels.12413
-- Narzary, M., Singh, P. K., & Brahma, M. (2025). Legal NLP in India: A comprehensive survey of tasks, challenges, and future directions. *AI & Society, 40*(8), 6697–6726. https://doi.org/10.1007/s00146-025-02373-z
+- Narzary, Mwnthai, Singh, P. K., & Brahma, M. (2025). Legal NLP in India: A comprehensive survey of tasks, challenges, and future directions. *AI & Society, 40*(8), 6697–6726. https://doi.org/10.1007/s00146-025-02373-z
 - Nigam, S. K., Mishra, S. K., Shallum, N., Ghosh, K., & Bhattacharya, A. (2026). AILQA: Evaluating AI-driven legal question answering systems for the Indian legal system. *Artificial Intelligence and Law*. https://doi.org/10.1007/s10506-026-09537-2
 - Qwen Team. (2024). Qwen2.5 technical report. arXiv:2412.15115. https://arxiv.org/abs/2412.15115
 - Thorne, J., Vlachos, A., Christodoulopoulos, C., & Mittal, A. (2018). FEVER: A large-scale dataset for fact extraction and verification. *Proceedings of NAACL-HLT 2018*, 809–819. https://doi.org/10.18653/v1/N18-1074
 - Williams, A., Nangia, N., & Bowman, S. R. (2018). A broad-coverage challenge corpus for sentence understanding through inference. *Proceedings of NAACL-HLT 2018*, 1112–1122. https://doi.org/10.18653/v1/N18-1101
 
-
-**Bibliographic verification required before submission:** complete author lists and full volume/article-number metadata for Dahl et al. (2024), Magesh et al. (2025), and any other references added during the final literature search must be checked against publisher records. RAG-LegalAssist is cited as an article in press because the publisher currently identifies it as an early online article without final volume/page metadata.
