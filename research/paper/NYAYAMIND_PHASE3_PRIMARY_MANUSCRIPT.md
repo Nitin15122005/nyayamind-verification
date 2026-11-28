@@ -41,13 +41,13 @@ Legal language understanding has been studied through multi-task benchmarks such
 
 Recent Indian legal NLP work includes AILQA, an evaluation of AI-driven legal question-answering systems for the Indian legal system using legal-document resources and expert feedback (Nigam et al., 2026), and LegalAssist, a retrieval-augmented system for searching Indian court judgments that integrates temporal-validity checking, NLI-based citation verification, and abstention (Kanumuri et al., 2026). These systems address legal question answering or judgment retrieval, rather than the specific controlled comparison studied here: whether statutory identity should be made explicit in the NLI premise when verifying citation-bearing claims against retrieved provision text.
 
-Other retrieval-augmented legal systems, including work evaluated on European human-rights judgments, investigate chunking and retrieval strategies for legal corpora (Gurusamy et al., 2026). More broadly, the risks of confident but inaccurate legal outputs from general-purpose language models have been documented empirically (Dahl et al., 2024; Magesh et al., 2025). the proposed system is complementary to that line of work: its primary experiment concerns the representation of statutory identity at the verification stage, not a new general-purpose retrieval algorithm.
+Other retrieval-augmented legal systems, including work evaluated on European human-rights judgments, investigate chunking and retrieval strategies for legal corpora (Gurusamy et al., 2026). More broadly, the risks of confident but inaccurate legal outputs from general-purpose language models have been documented empirically (Dahl et al., 2024; Magesh et al., 2025). The proposed system is complementary to that line of work: its primary experiment concerns the representation of statutory identity at the verification stage, not a new general-purpose retrieval algorithm.
 
 ### 2.4 Positioning and novelty boundary
 
 The novelty claim is deliberately narrow. Statutory retrieval and legal entailment are established research tasks, including within COLIEE; our study does not introduce statutory NLI itself. We evaluate a task-specific premise-construction intervention for explicit statutory-identity alignment in NLI-based verification of AI-generated Indian legal summaries. We do not claim a new NLI model, a new general legal reasoning method, comprehensive Indian statutory coverage, or the first legal citation-verification architecture. Legal-domain NLI, legal retrieval, and Indian legal QA already exist; the distinction lies in the controlled analysis of statutory identity as part of the verifier premise and in the explicit separation of this result from natural-data coverage and correction outcomes.
 
-## 3. the proposed system System Architecture
+## 3 System Architecture
 
 
 ### 3.1 Pipeline overview
@@ -117,13 +117,13 @@ A separate paired natural-data experiment evaluates 209 extracted claims from 50
 
 The natural-data claims do not have independent legal correctness labels. Consequently, evidence coverage is not verifier accuracy, legal correctness, precision, or recall. The evidence-pool comparison also does not isolate every production change: its reported coverage contrast is specifically the 59-record versus 136-record evidence-pool comparison, while other production configuration changes are documented separately. The merged count is based on unique usable citation keys after applying v1 corrections and audit-verdict filtering, not on simply adding the raw record counts of the two files.
 
-### 4.6 Generative AI assistance in the research workflow
-
-Generative AI was used during manuscript preparation and supporting analysis. ChatGPT (OpenAI; GPT-6, accessed 28 November 2026) assisted with organizing and drafting manuscript text, synthesizing repository documentation, identifying literature for subsequent verification, and drafting a Python utility for reproducing cluster-level benchmark statistics. An independent calculation was also performed on the saved paired benchmark predictions. These tools did not generate the underlying benchmark examples, model predictions, natural-data records, or canonical project figures. The computational outputs and literature metadata must be checked against the repository and publisher sources; all scientific interpretation, final claims, and approval remain the responsibility of the human authors. The AI assistance is disclosed in the declaration at the end of this manuscript.
-
 ### 4.5 Supporting component evaluations
 
 The parser reparse experiment evaluates 30 documents and records whether claims with usable evidence increase. Retrieval-method comparison uses 21 expected matches and nine adversarial near-matches. Correction outcomes are reported as exact counts, with natural and synthetic populations kept separate. Component tests and reproducibility records are drawn from the canonical Phase-3 package.
+
+### 4.6 Generative AI assistance in the research workflow
+
+Generative AI was used during manuscript preparation and supporting analysis. ChatGPT (OpenAI; GPT-6, accessed 28 November 2026) assisted with organizing and drafting manuscript text, synthesizing repository documentation, identifying literature for subsequent verification, and drafting a Python utility for reproducing cluster-level benchmark statistics. An independent calculation was also performed on the saved paired benchmark predictions. These tools did not generate the underlying benchmark examples, model predictions, natural-data records, or canonical project figures. The computational outputs and literature metadata must be checked against the repository and publisher sources; all scientific interpretation, final claims, and approval remain the responsibility of the human authors. The AI assistance is disclosed in the declaration at the end of this manuscript.
 
 ## 5. Results
 
@@ -221,7 +221,7 @@ For systems that verify citation-bearing claims against retrieved statutes, the 
 
 This study evaluates statutory-identity-aware premise framing in an NLI-based pipeline for checking citation-bearing claims in AI-generated Indian legal summaries. On a controlled 420-example benchmark, adding provision type, number, and Act identity to the verifier premise substantially improved classification relative to a bare statutory-text premise. In a separate paired natural-data experiment, expanding the evidence pool from 59 to 136 records increased evidence coverage from 63.16% to 70.33%. These findings support explicit statutory identity as a useful premise-construction intervention and evidence-pool expansion as a means of increasing match availability in the evaluated corpus.
 
-The findings do not establish legal correctness, lawyer validation, broad generalization, or reliable autonomous correction. the proposed system should therefore be understood as a research prototype for statutory-grounding verification with bounded empirical support and explicit fail-closed safeguards. Future work should add negative-control identity experiments, pin all model revisions, evaluate against independently reviewed claims linked to judgment texts and dates, and test on external statutory and case corpora.
+The findings do not establish legal correctness, lawyer validation, broad generalization, or reliable autonomous correction. The proposed system should therefore be understood as a research prototype for statutory-grounding verification with bounded empirical support and explicit fail-closed safeguards. Future work should add negative-control identity experiments, pin all model revisions, evaluate against independently reviewed claims linked to judgment texts and dates, and test on external statutory and case corpora.
 
 ## Data, Code, and Reproducibility Statement
 
