@@ -50,6 +50,10 @@ def main():
         'Path("research/prototype/outputs/gold01_labeled_results.jsonl")',
         'Path("data/gold01_labelled_predictions.jsonl")',
     )
+    source_script = source_script.replace(
+        'Path("research/prototype/outputs/gold01_clustered_analysis.json")',
+        'Path("data/gold01_clustered_analysis.json")',
+    )
     script_path = work / "scripts/reproduce_gold01_cluster_statistics.py"
     script_path.parent.mkdir(parents=True, exist_ok=True)
     script_path.write_text(source_script, encoding="utf-8")
@@ -73,7 +77,7 @@ Run from the archive root with Python 3.11 or later:
 
     python scripts/reproduce_gold01_cluster_statistics.py --output reproduced_cluster_statistics.json
 
-The script uses 20,000 cluster-bootstrap replicates, 100,000 cluster sign flips, and seed 20261104. It checks the recomputed point estimates against the saved analysis record and exits non-zero if they differ beyond numerical tolerance.
+The script uses 20,000 cluster-bootstrap replicates, 100,000 cluster sign flips, and seed 20261104. It checks all point estimates, both confidence intervals, and the cluster sign-flip p-value against the saved analysis record and exits non-zero if they differ beyond numerical tolerance.
 
 ## Interpretation and limitations
 
