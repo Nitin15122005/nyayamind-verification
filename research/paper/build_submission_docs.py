@@ -12,7 +12,8 @@ from pathlib import Path
 
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.shared import Inches, Pt
+from docx.shared import Inches, Pt, RGBColor
+from PIL import Image, ImageDraw, ImageFont
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 
@@ -89,6 +90,12 @@ def configure_document(doc, title):
         style.font.size = Pt(size)
         style.font.bold = True
         style.paragraph_format.keep_with_next = True
+    caption = doc.styles["Caption"]
+    caption.font.name = "Times New Roman"
+    caption._element.rPr.rFonts.set(qn("w:eastAsia"), "Times New Roman")
+    caption.font.size = Pt(9)
+    caption.font.bold = False
+    caption.font.color.rgb = RGBColor(0, 0, 0)
     doc.core_properties.title = title
     doc.core_properties.subject = "Double-anonymous research manuscript"
     add_page_number(sec.footer.paragraphs[0])
@@ -122,6 +129,49 @@ def parse_table(lines, doc):
                 for run in p.runs:
                     run.font.size = Pt(9)
     doc.add_paragraph()
+
+
+def sanitize_figure(image_path: Path, output_dir: Path) -> Path:
+    """Remove project-identifying labels and source-path footers for blind review."""
+    image = Image.open(image_path).convert("RGB")
+    width, height = image.size
+    name = image_path.name
+    if name == "D04_complete_pipeline.png":
+        # The top title contains the project name; the footer exposes internal paths.
+        image = image.crop((0, 120, width, height - 130))
+    elif name == "F02_gold01_accuracy_macro_f1.png":
+        # Retain plotted data and model/threshold context; remove source-path footer.
+        image = image.crop((0, 0, width, height - 100))
+    elif name == "F04_gold01_confusion_matrices.png":
+        # Replace project-branded series labels with neutral condition labels.
+        draw = ImageDraw.Draw(image)
+        font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+        try:
+            left_font = ImageFont.truetype(font_path, 27)
+            right_font = ImageFont.truetype(font_path, 25)
+        except OSError:
+            left_font = right_font = ImageFont.load_default()
+        draw.rectangle((180, 108, 920, 148), fill="white")
+        draw.rectangle((1330, 108, 2260, 148), fill="white")
+        draw.text((205, 112), "Bare-premise condition", fill=(90, 90, 90), font=left_font)
+        draw.text((1350, 112), "Statutory-identity-labelled condition", fill=(35, 95, 170), font=right_font)
+        image = image.crop((0, 0, width, height - 112))
+    elif name == "F06_evidence_coverage_209_paired.png":
+        # Replace the unique upstream system name and remove internal source paths.
+        draw = ImageDraw.Draw(image)
+        font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+        try:
+            font = ImageFont.truetype(font_path, 25)
+        except OSError:
+            font = ImageFont.load_default()
+        draw.rectangle((180, 62, width - 100, 112), fill="white")
+        draw.text((250, 72), "Same 50 case summaries and generator pass; evidence matched independently per arm; no claims lost evidence",
+                  fill=(65, 65, 65), font=font)
+        image = image.crop((0, 0, width, height - 105))
+    output_dir.mkdir(parents=True, exist_ok=True)
+    output_path = output_dir / name
+    image.save(output_path, format="PNG", optimize=True)
+    return output_path
 
 
 def build_docx(markdown_path: Path, output_path: Path, *, title_page=False):
@@ -162,11 +212,12 @@ def build_docx(markdown_path: Path, output_path: Path, *, title_page=False):
             image_path = (markdown_path.parent / relpath).resolve()
             if not image_path.is_file():
                 raise FileNotFoundError(f"Figure not found: {image_path}")
+            image_path = sanitize_figure(image_path, output_path.parent / "figures")
             p = doc.add_paragraph()
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             p.paragraph_format.keep_with_next = True
             run = p.add_run()
-            picture = run.add_picture(str(image_path), width=Inches(6.0))
+            picture = run.add_picture(str(image_path), width=Inches(6.3))
             picture._inline.docPr.set("descr", alt)
             i += 1
             continue
@@ -185,11 +236,17 @@ def build_docx(markdown_path: Path, output_path: Path, *, title_page=False):
                 p.paragraph_format.line_spacing = 1.0
                 p.paragraph_format.space_after = Pt(4)
                 add_inline(p, re.sub(r"^(?:-\s+|\d+\.\s+)", "", line))
-            else:
-                style = "List Bullet" if line.startswith("- ") else "List Number"
-                p = doc.add_paragraph(style=style)
+            elif line.startswith("- "):
+                p = doc.add_paragraph(style="List Bullet")
                 p.paragraph_format.line_spacing = 1.15
-                add_inline(p, re.sub(r"^(?:-\s+|\d+\.\s+)", "", line))
+                add_inline(p, line[2:])
+            else:
+                match = re.match(r"(\d+)\.\s+(.*)", line)
+                p = doc.add_paragraph()
+                p.paragraph_format.left_indent = Inches(0.25)
+                p.paragraph_format.first_line_indent = Inches(-0.25)
+                p.paragraph_format.line_spacing = 1.15
+                add_inline(p, f"{match.group(1)}. {match.group(2)}")
             i += 1
             continue
         # Join wrapped Markdown source lines into a single Word paragraph.
@@ -203,7 +260,7 @@ def build_docx(markdown_path: Path, output_path: Path, *, title_page=False):
             i += 1
         paragraph_text = " ".join(parts)
         p = doc.add_paragraph()
-        if paragraph_text.startswith("**Fig. "):
+        if paragraph_text.startswith("**Fig. ") or paragraph_text.startswith("**Table "):
             p.style = doc.styles["Caption"]
             p.paragraph_format.keep_with_next = False
         add_inline(p, paragraph_text)
