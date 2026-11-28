@@ -1,0 +1,48 @@
+name: Build journal submission Word files
+
+on:
+  pull_request:
+    paths:
+      - "research/paper/NYAYAMIND_PHASE3_PRIMARY_MANUSCRIPT.md"
+      - "research/paper/NYAYAMIND_PHASE3_TITLE_PAGE.md"
+      - "research/paper/build_submission_docs.py"
+      - "research/prototype/results_phase3/figures/**"
+      - "research/prototype/results_phase3/diagrams/**"
+  push:
+    branches: [main, "paper/phase3-primary-manuscript-2026-11-28"]
+    paths:
+      - "research/paper/NYAYAMIND_PHASE3_PRIMARY_MANUSCRIPT.md"
+      - "research/paper/NYAYAMIND_PHASE3_TITLE_PAGE.md"
+      - "research/paper/build_submission_docs.py"
+      - "research/prototype/results_phase3/figures/**"
+      - "research/prototype/results_phase3/diagrams/**"
+
+permissions:
+  contents: read
+
+jobs:
+  build-docx:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install document dependencies
+        run: python -m pip install --disable-pip-version-check python-docx pillow
+
+      - name: Build anonymous manuscript and title page
+        run: python research/paper/build_submission_docs.py --output-dir dist/submission
+
+      - name: Upload Word submission files
+        uses: actions/upload-artifact@v4
+        with:
+          name: nyayamind-word-submission-draft
+          path: |
+            dist/submission/anonymous_manuscript.docx
+            dist/submission/title_page.docx
+          if-no-files-found: error
