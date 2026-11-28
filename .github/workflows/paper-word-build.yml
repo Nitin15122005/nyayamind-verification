@@ -56,6 +56,6 @@ jobs:
           path: |
             dist/submission/anonymous_manuscript.docx
             dist/submission/title_page.docx
-            dist/submission/blind_review_archive.zip
+            dist/submission/ESM_1.zip
             dist/submission/figures/*.png
           if-no-files-found: error
