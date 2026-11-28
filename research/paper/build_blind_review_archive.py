@@ -17,6 +17,7 @@ FILES = {
     "research/prototype/outputs/gold01_labeled_metrics.json": "data/gold01_labelled_metrics.json",
     "research/prototype/outputs/gold01_clustered_analysis.json": "data/gold01_clustered_analysis.json",
     "research/prototype/evaluation/actual_outputs/natural_data_runs/209_paired/paired_209_metrics.json": "data/paired_209_evidence_coverage_metrics.json",
+    "research/prototype/evaluation/actual_outputs/natural_data_runs/209_paired/paired_209_full_records.jsonl": "data/paired_209_full_records.jsonl",
 }
 
 IDENTIFIERS = ("NyayaMind", "NyayaRAG", "Vedant Tamboli", "Nitin Sharma", "Darshan Yadav", "Nitin15122005")
@@ -68,7 +69,7 @@ This author-anonymized archive accompanies a research manuscript on statutory-id
 - data/gold01_bare_predictions.jsonl and data/gold01_labelled_predictions.jsonl: paired predictions for the bare-premise and statutory-identity-labelled-premise conditions.
 - data/gold01_bare_metrics.json and data/gold01_labelled_metrics.json: per-condition aggregate metrics.
 - data/gold01_clustered_analysis.json: saved cluster-aware analysis record.
-- data/paired_209_evidence_coverage_metrics.json: aggregate paired evidence-coverage result for 209 natural-data claims. This is metric-only data, not a legal-correctness gold standard.
+- data/paired_209_evidence_coverage_metrics.json and data/paired_209_full_records.jsonl: paired evidence-coverage metrics and 209 natural-data claim records. These support reproduction of the evidence-availability counts; they are not a legal-correctness gold standard.
 - scripts/reproduce_gold01_cluster_statistics.py: standard-library Python script that recomputes the GOLD-01 paired point estimates, cluster-bootstrap intervals, and cluster sign-flip test from the supplied prediction files.
 
 ## Reproduce GOLD-01 statistics
