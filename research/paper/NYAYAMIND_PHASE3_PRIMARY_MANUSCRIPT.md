@@ -61,7 +61,7 @@ The novelty claim is deliberately narrow. We evaluate a task-specific premise-co
 
 ![NyayaMind complete end-to-end pipeline](../prototype/results_phase3/diagrams/02_end_to_end_pipeline/D04_complete_pipeline.png)
 
-*Figure 0. End-to-end NyayaMind pipeline. The primary experimental intervention is the labelled premise at the NLI verification stage; correction is a separate guarded stage.*
+*Figure 1. End-to-end NyayaMind pipeline. The primary experimental intervention is the labelled premise at the NLI verification stage; correction is a separate guarded stage.*
 
 ### 3.1 Pipeline overview
 
@@ -151,11 +151,11 @@ This pattern is consistent with the proposed mechanism: explicit statutory ident
 
 ![GOLD-01 accuracy and macro-F1 under bare and labelled premise framing](../prototype/results_phase3/figures/02_verifier/F02_gold01_accuracy_macro_f1.png)
 
-*Figure 1. Controlled GOLD-01 performance (n=420). The benchmark labels are mechanically constructed; this figure does not represent lawyer-validated accuracy.*
+*Figure 2. Controlled GOLD-01 performance (n=420). The benchmark labels are mechanically constructed; this figure does not represent lawyer-validated accuracy.*
 
 ![GOLD-01 confusion matrices for bare and labelled premises](../prototype/results_phase3/figures/02_verifier/F04_gold01_confusion_matrices.png)
 
-*Figure 2. Confusion matrices for the three benchmark classes under the two premise-framing conditions.*
+*Figure 3. Confusion matrices for the three benchmark classes under the two premise-framing conditions.*
 
 ### 5.2 RQ2: Natural-data evidence coverage
 
@@ -164,7 +164,7 @@ On the 209-claim paired natural-data set, the 59-record evidence pool matches 13
 
 ![Paired natural-data evidence coverage with 59-record and 136-record pools](../prototype/results_phase3/figures/03_evidence_retrieval/F06_evidence_coverage_209_paired.png)
 
-*Figure 3. Evidence coverage on the same 209 claims. Coverage is evidence availability, not correctness or verifier accuracy.*
+*Figure 4. Evidence coverage on the same 209 claims. Coverage is evidence availability, not correctness or verifier accuracy.*
 
 This is an increase in evidence availability within the evaluated case set. It does not show that the matched text is legally applicable, that the generated claim is true, or that the verifier's decisions are accurate. The natural-data result is therefore reported as evidence coverage only.
 
