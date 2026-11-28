@@ -267,36 +267,37 @@ def sanitize_figure(image_path: Path, output_dir: Path) -> Path:
         # Replace the dense source diagram with a larger, anonymous, legible pipeline figure.
         return draw_pipeline_figure(output_dir / output_name)
     elif name == "F02_gold01_accuracy_macro_f1.png":
-        # Retain plotted data and model/threshold context; remove source-path footer.
-        image = image.crop((0, 0, width, height - 100))
+        # Remove the in-image title/subtitle; the manuscript caption and methods provide context.
+        image = image.crop((0, 110, width, height - 100))
     elif name == "F04_gold01_confusion_matrices.png":
-        # Replace project-branded series labels with neutral condition labels.
+        # Remove the in-image title/subtitle and replace project-branded condition labels.
+        image = image.crop((0, 105, width, height - 112))
         draw = ImageDraw.Draw(image)
         font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
         try:
             left_font = ImageFont.truetype(font_path, 27)
             right_font = ImageFont.truetype(font_path, 25)
+            detail_font = ImageFont.truetype(font_path, 21)
         except OSError:
-            left_font = right_font = ImageFont.load_default()
-        draw.rectangle((150, 105, 1250, 220), fill="white")
-        draw.rectangle((1250, 105, 2260, 220), fill="white")
-        draw.text((205, 108), "Bare-premise condition", fill=(90, 90, 90), font=left_font)
-        draw.text((205, 150), "Correct on diagonal: 308 / 420 items", fill=(90, 90, 90), font=ImageFont.truetype(font_path, 21))
-        draw.text((1350, 108), "Statutory-identity-labelled condition", fill=(35, 95, 170), font=right_font)
-        draw.text((1350, 150), "Correct on diagonal: 408 / 420 items", fill=(35, 95, 170), font=ImageFont.truetype(font_path, 21))
-        image = image.crop((0, 0, width, height - 112))
+            left_font = right_font = detail_font = ImageFont.load_default()
+        draw.rectangle((150, 0, 1250, 100), fill="white")
+        draw.rectangle((1250, 0, width, 100), fill="white")
+        draw.text((205, 5), "Bare-premise condition", fill=(90, 90, 90), font=left_font)
+        draw.text((205, 53), "Correct on diagonal: 308 / 420 items", fill=(90, 90, 90), font=detail_font)
+        draw.text((1350, 5), "Statutory-identity-labelled condition", fill=(35, 95, 170), font=right_font)
+        draw.text((1350, 53), "Correct on diagonal: 408 / 420 items", fill=(35, 95, 170), font=detail_font)
     elif name == "F06_evidence_coverage_209_paired.png":
-        # Replace the unique upstream system name and remove internal source paths.
+        # Remove the in-image title, subtitle, and panel headings; retain neutral panel markers.
+        image = image.crop((0, 115, width, height - 105))
         draw = ImageDraw.Draw(image)
-        font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+        font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
         try:
-            font = ImageFont.truetype(font_path, 25)
+            font = ImageFont.truetype(font_path, 30)
         except OSError:
             font = ImageFont.load_default()
-        draw.rectangle((150, 60, width - 80, 128), fill="white")
-        draw.text((250, 75), "Same 50 case summaries and generator pass; evidence matched independently per arm; no claims lost evidence",
-                  fill=(65, 65, 65), font=font)
-        image = image.crop((0, 0, width, height - 105))
+        draw.rectangle((0, 0, width, 42), fill="white")
+        draw.text((280, 4), "(a)", fill=(25, 35, 45), font=font)
+        draw.text((1220, 4), "(b)", fill=(25, 35, 45), font=font)
     output_dir.mkdir(parents=True, exist_ok=True)
     output_path = output_dir / output_name
     image.save(output_path, format="PNG", optimize=True)
