@@ -129,6 +129,10 @@ The parser reparse experiment evaluates 30 documents and records whether claims 
 
 ### 5.1 RQ1: Controlled verifier benchmark
 
+Table 1 reports aggregate and class-specific performance for the two premise-framing conditions.
+
+**Table 1** GOLD-01 verifier performance under bare and labelled premise framing (n = 420)
+
 | Metric | Bare premise | Labelled premise |
 |---|---:|---:|
 | Accuracy | 0.7333 (308/420) | 0.9714 (408/420) |
