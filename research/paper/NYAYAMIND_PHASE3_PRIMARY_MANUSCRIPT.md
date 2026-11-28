@@ -50,13 +50,15 @@ The novelty claim is deliberately narrow. Statutory retrieval and legal entailme
 ## 3. the proposed system System Architecture
 
 
+### 3.1 Pipeline overview
+
+The proposed system is organized as a sequence of stages. The end-to-end architecture is shown in Fig. 1.
+
 ![Complete end-to-end pipeline](../prototype/results_phase3/diagrams/02_end_to_end_pipeline/D04_complete_pipeline.png)
 
 **Fig. 1** End-to-end pipeline. The primary experimental intervention is the labelled premise at the NLI verification stage; correction is a separate guarded stage
 
-### 3.1 Pipeline overview
 
-the proposed system is organized as a sequence of stages:
 
 1. **Claim extraction:** identify citation-bearing statements in generated legal-summary text.
 2. **Typed reference parsing:** extract Act identity, provision type (for example, Section or Rule), and provision identifier.
@@ -154,14 +156,13 @@ This pattern is consistent with the proposed mechanism: explicit statutory ident
 
 ### 5.2 RQ2: Natural-data evidence coverage
 
-On the 209-claim paired natural-data set, the 59-record evidence pool matches 132 claims (63.16%), while the 136-record pool matches 147 claims (70.33%). The expanded pool therefore adds 15 matched claims, with zero previously matched claims lost. The paired McNemar test gives a continuity-corrected statistic of 13.07 (p = 0.00030).
-
+On the 209-claim paired natural-data set, the 59-record evidence pool matches 132 claims (63.16%), while the 136-record pool matches 147 claims (70.33%). The expanded pool therefore adds 15 matched claims, with zero previously matched claims lost. The paired McNemar test gives a continuity-corrected statistic of 13.07 (p = 0.00030). Fig. 4 visualizes the paired coverage increase.
 
 ![Paired natural-data evidence coverage with 59-record and 136-record pools](../prototype/results_phase3/figures/03_evidence_retrieval/F06_evidence_coverage_209_paired.png)
 
 **Fig. 4** Evidence coverage on the same 209 claims. Coverage is evidence availability, not correctness or verifier accuracy
 
-Fig. 4 visualizes the paired coverage increase. This is an increase in evidence availability within the evaluated case set. It does not show that the matched text is legally applicable, that the generated claim is true, or that the verifier's decisions are accurate. The natural-data result is therefore reported as evidence coverage only.
+This is an increase in evidence availability within the evaluated case set. It does not show that the matched text is legally applicable, that the generated claim is true, or that the verifier's decisions are accurate. The natural-data result is therefore reported as evidence coverage only.
 
 ### 5.3 RQ3: Supporting component results
 
@@ -222,9 +223,19 @@ The findings do not establish legal correctness, lawyer validation, broad genera
 
 The implementation and experiment artifacts are maintained in a public code repository. To preserve double-anonymous review, the repository URL and author-identifying metadata are withheld from this manuscript and should be supplied through a blinded reviewer-access mechanism. The canonical Phase-3 results package is located at `research/prototype/results_phase3/`; it includes the result narrative, research-claim ledger, limitations, figures, tables, and source maps. The final reproducibility matrix is `research/prototype/evaluation/reports/FINAL_REPRODUCIBILITY_MATRIX.md`. The benchmark fixture and its canonical SHA-256 are recorded in `research/prototype/evaluation/MANIFEST.md`. Any public release should preserve the distinction between constructed benchmark labels, natural-data coverage metrics, and provisional annotations.
 
+## Statements and Declarations
+
+**Competing interests:** To be completed by the authors and entered in the journal submission system before submission.
+
+**Ethics approval:** Not applicable to the primary experiments reported here, which use a constructed benchmark and generated case-summary outputs rather than recruited human participants. The separate human-review annotation workbook is not part of the primary analyses in this manuscript.
+
+**Consent to participate:** Not applicable to the primary experiments reported here.
+
+**Consent for publication:** Not applicable.
+
 ## Ethics and Responsible Use
 
-the proposed system is a research prototype and must not be presented as a substitute for qualified legal advice, legal research, or professional review. No claim of lawyer-validated legal correctness is made. The natural-data experiments use generated summaries and a bounded statutory evidence pool; they do not independently validate case-specific applicability or historical statutory force. Any future human evaluation should document reviewer qualifications, annotation instructions, adjudication, consent or authorization, and data-handling safeguards.
+The proposed system is a research prototype and must not be presented as a substitute for qualified legal advice, legal research, or professional review. No claim of lawyer-validated legal correctness is made. The natural-data experiments use generated summaries and a bounded statutory evidence pool; they do not independently validate case-specific applicability or historical statutory force. Any future human evaluation should document reviewer qualifications, annotation instructions, adjudication, consent or authorization, and data-handling safeguards.
 
 ## AI Use Declaration
 
