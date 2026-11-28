@@ -124,6 +124,10 @@ A separate paired natural-data experiment evaluates 209 extracted claims from 50
 
 The natural-data claims do not have independent legal correctness labels. Consequently, evidence coverage is not verifier accuracy, legal correctness, precision, or recall. The evidence-pool comparison also does not isolate every production change: its reported coverage contrast is specifically the 59-record versus 136-record evidence-pool comparison, while other production configuration changes are documented separately.
 
+### 4.6 Generative AI assistance in the research workflow
+
+Generative AI was used during manuscript preparation and supporting analysis. ChatGPT (OpenAI; GPT-6, accessed 28 November 2026) assisted with organizing and drafting manuscript text, synthesizing repository documentation, identifying literature for subsequent verification, and drafting a Python utility for reproducing cluster-level benchmark statistics. An independent calculation was also performed on the saved paired benchmark predictions. These tools did not generate the underlying benchmark examples, model predictions, natural-data records, or canonical project figures. The computational outputs and literature metadata must be checked against the repository and publisher sources; all scientific interpretation, final claims, and approval remain the responsibility of the human authors. The AI assistance is disclosed in the declaration at the end of this manuscript.
+
 ### 4.5 Supporting component evaluations
 
 The parser reparse experiment evaluates 30 documents and records whether claims with usable evidence increase. Retrieval-method comparison uses 21 expected matches and nine adversarial near-matches. Correction outcomes are reported as exact counts, with natural and synthetic populations kept separate. Component tests and reproducibility records are drawn from the canonical Phase-3 package.
@@ -230,6 +234,10 @@ The implementation and experiment artifacts are maintained in the NyayaMind repo
 ## Ethics and Responsible Use
 
 NyayaMind is a research prototype and must not be presented as a substitute for qualified legal advice, legal research, or professional review. No claim of lawyer-validated legal correctness is made. The natural-data experiments use generated summaries and a bounded statutory evidence pool; they do not independently validate case-specific applicability or historical statutory force. Any future human evaluation should document reviewer qualifications, annotation instructions, adjudication, consent or authorization, and data-handling safeguards.
+
+## AI Use Declaration
+
+During preparation of this manuscript, the authors used ChatGPT (OpenAI; GPT-6; accessed 28 November 2026) to assist with manuscript structure and drafting, repository-artifact synthesis, literature discovery and summarization, and preparation of a reproducibility-analysis script. The tool was also used to independently reanalyse saved paired benchmark predictions. It was not used to generate the underlying experimental dataset, model predictions, or canonical empirical figures. AI-generated text, code, and summaries require human verification against primary artifacts and publisher records. The human authors are responsible for checking the accuracy and originality of the manuscript, validating the reported results and references, determining the interpretation and conclusions, and taking full responsibility for the submitted work. The AI system is not an author and bears no authorship responsibility.
 
 ## Author Contributions
 
