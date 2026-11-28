@@ -58,6 +58,11 @@ The novelty claim is deliberately narrow. We evaluate a task-specific premise-co
 
 ## 3. NyayaMind System Architecture
 
+
+![NyayaMind complete end-to-end pipeline](../prototype/results_phase3/diagrams/02_end_to_end_pipeline/D04_complete_pipeline.png)
+
+*Figure 0. End-to-end NyayaMind pipeline. The primary experimental intervention is the labelled premise at the NLI verification stage; correction is a separate guarded stage.*
+
 ### 3.1 Pipeline overview
 
 NyayaMind is organized as a sequence of stages:
@@ -135,15 +140,31 @@ The parser reparse experiment evaluates 30 documents and records whether claims 
 | CONTRADICTED recall | 0.8729 | 0.9322 |
 | NOT_ENOUGH_INFORMATION recall | 0.9576 | 0.9661 |
 
-The paired item outcomes comprise 100 examples correctly classified only under labelled framing, zero correctly classified only under bare framing, 308 correct under both, and 12 incorrect under both. The continuity-corrected McNemar statistic is 98.01 (p = 4.16 × 10⁻²³); the exact sign test gives p = 1.58 × 10⁻³⁰. The recorded cluster bootstrap 95% confidence interval for the accuracy improvement is [0.2175, 0.2507]. Equal-cluster accuracy increases from 0.7394 to 0.9732, and the recorded cluster sign-flip test gives p = 0.00001 over 100,000 permutations. The corresponding macro-F1 improvement has a recorded cluster bootstrap 95% interval of [0.2065, 0.2354]. The repository's reproducibility audit confirms the benchmark outputs, but a standalone committed analysis script containing the complete cluster-bootstrap and sign-flip implementation, seed, and aggregation procedure was not located in the inspected artifacts. These inferential statistics therefore require a traceable script before final submission; the item-level paired comparison is separately reproducible from saved predictions.
+The paired item outcomes comprise 100 examples correctly classified only under labelled framing, zero correctly classified only under bare framing, 308 correct under both, and 12 incorrect under both. The continuity-corrected McNemar statistic is 98.01 (p = 4.16 × 10⁻²³); the exact sign test gives p = 1.58 × 10⁻³⁰. 
 
 The condition-level breakdown clarifies the mechanism. In the two attribution-bearing entailment conditions, the bare premise correctly classifies 0/59 and 0/33 examples, while the labelled premise correctly classifies 59/59 and 33/33. For the attribution-bearing negated condition, labelled framing corrects seven examples (48/59 to 55/59) without regressions. Verbatim and paraphrase conditions without attribution prefixes are already classified correctly in both arms. There are no labelled-only regressions in the paired set.
 
 This pattern is consistent with the proposed mechanism: explicit statutory identity supplies premise context that is present in the citation-bearing hypothesis but absent from the bare statutory text. It is not evidence that the model has acquired general legal reasoning ability. Because benchmark construction intentionally creates the attribution mismatch, the large effect should be interpreted as evidence for the tested representation problem, not as an estimate of performance gains on arbitrary legal summaries.
 
+
+### 5.1.1 Visual summary of the primary comparison
+
+![GOLD-01 accuracy and macro-F1 under bare and labelled premise framing](../prototype/results_phase3/figures/02_verifier/F02_gold01_accuracy_macro_f1.png)
+
+*Figure 1. Controlled GOLD-01 performance (n=420). The benchmark labels are mechanically constructed; this figure does not represent lawyer-validated accuracy.*
+
+![GOLD-01 confusion matrices for bare and labelled premises](../prototype/results_phase3/figures/02_verifier/F04_gold01_confusion_matrices.png)
+
+*Figure 2. Confusion matrices for the three benchmark classes under the two premise-framing conditions.*
+
 ### 5.2 RQ2: Natural-data evidence coverage
 
 On the 209-claim paired natural-data set, the 59-record evidence pool matches 132 claims (63.16%), while the 136-record pool matches 147 claims (70.33%). The expanded pool therefore adds 15 matched claims, with zero previously matched claims lost. The paired McNemar test gives a continuity-corrected statistic of 13.07 (p = 0.00030).
+
+
+![Paired natural-data evidence coverage with 59-record and 136-record pools](../prototype/results_phase3/figures/03_evidence_retrieval/F06_evidence_coverage_209_paired.png)
+
+*Figure 3. Evidence coverage on the same 209 claims. Coverage is evidence availability, not correctness or verifier accuracy.*
 
 This is an increase in evidence availability within the evaluated case set. It does not show that the matched text is legally applicable, that the generated claim is true, or that the verifier's decisions are accurate. The natural-data result is therefore reported as evidence coverage only.
 
@@ -190,7 +211,7 @@ For systems that verify citation-bearing claims against retrieved statutes, the 
 3. **No lawyer-validated gold standard for the primary experiments.** Natural-data claims have no independent correctness labels. The evidence-coverage result cannot be interpreted as accuracy or legal validity.
 4. **Bounded evidence corpus.** The production evidence pool contains 136 usable statutory records. Results do not establish comprehensive coverage of Indian legislation, amendments, repeals, or historical versions.
 5. **Retrieval identity errors remain possible.** Premise labelling depends on the correctness of the upstream Act/provision match. A wrong match can produce a confidently miscontextualized premise.
-6. **Model revision pinning and statistical traceability.** Exact weight revisions for the original production Qwen2.5 and DeBERTa models were not pinned in the original production loading code. In addition, the complete script for the reported cluster-bootstrap and sign-flip calculations was not located in the inspected artifacts. Both issues weaken exact reconstruction and should be corrected before submission.
+6. **Model revision pinning.** Exact weight revisions for the original production Qwen2.5 and DeBERTa models were not pinned in the original production loading code. This weakens exact environment reconstruction and should be addressed through a documented rerun or retained as an explicit limitation.
 7. **Correction sample size and effectiveness.** Natural correction acceptance is rare; the paired assertion-aware replay shipped no corrections in either arm. Zero unsafe shipments applies only to tested attempts and categories.
 8. **Parser limitations.** Some bundled statutory references cannot be narrowed reliably to individual assertions. The natural-data premise-framing replay also repeats full sentences across provision-specific claim records for some bundled sentences.
 9. **No comprehensive external validation.** No independent cross-corpus, cross-jurisdiction, or prospective evaluation has been performed.
