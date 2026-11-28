@@ -131,14 +131,133 @@ def parse_table(lines, doc):
     doc.add_paragraph()
 
 
+def draw_pipeline_figure(output_path: Path) -> Path:
+    """Create a simplified, legible, anonymized pipeline diagram for the manuscript."""
+    width, height = 2400, 1400
+    image = Image.new("RGB", (width, height), "white")
+    draw = ImageDraw.Draw(image)
+    regular_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+    bold_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+    try:
+        heading_font = ImageFont.truetype(bold_path, 44)
+        body_font = ImageFont.truetype(regular_path, 38)
+        final_heading_font = ImageFont.truetype(bold_path, 54)
+        final_body_font = ImageFont.truetype(regular_path, 42)
+    except OSError:
+        heading_font = body_font = final_heading_font = final_body_font = ImageFont.load_default()
+
+    def wrap(text, font, max_width):
+        words = text.split()
+        lines, current = [], ""
+        for word in words:
+            trial = word if not current else current + " " + word
+            if draw.textbbox((0, 0), trial, font=font)[2] <= max_width:
+                current = trial
+            else:
+                if current:
+                    lines.append(current)
+                current = word
+        if current:
+            lines.append(current)
+        return lines
+
+    def box(x, y, w, h, number, heading, body):
+        draw.rounded_rectangle((x, y, x + w, y + h), radius=22, fill=(246, 248, 250), outline=(45, 55, 65), width=5)
+        title = f"{number}  {heading}"
+        title_lines = wrap(title, heading_font, w - 50)
+        body_lines = wrap(body, body_font, w - 60)
+        y0 = y + 26
+        for line in title_lines:
+            bb = draw.textbbox((0, 0), line, font=heading_font)
+            tw = bb[2] - bb[0]
+            draw.text((x + (w - tw) / 2, y0), line, fill=(20, 35, 50), font=heading_font)
+            y0 += 54
+        y0 += 12
+        line_h = 48
+        for line in body_lines:
+            bb = draw.textbbox((0, 0), line, font=body_font)
+            tw = bb[2] - bb[0]
+            draw.text((x + (w - tw) / 2, y0), line, fill=(35, 45, 55), font=body_font)
+            y0 += line_h
+
+    def arrow(points, direction):
+        draw.line(points, fill=(35, 45, 55), width=7, joint="curve")
+        x, y = points[-1]
+        if direction == "right":
+            tri = [(x, y), (x - 28, y - 18), (x - 28, y + 18)]
+        elif direction == "left":
+            tri = [(x, y), (x + 28, y - 18), (x + 28, y + 18)]
+        elif direction == "down":
+            tri = [(x, y), (x - 18, y - 28), (x + 18, y - 28)]
+        else:
+            tri = [(x, y), (x - 18, y + 28), (x + 18, y + 28)]
+        draw.polygon(tri, fill=(35, 45, 55))
+
+    bw, bh, gap = 520, 250, 80
+    top_x = [80, 680, 1280, 1880]
+    top_y = 100
+    top = [
+        ("[1]", "Generation", "Generate a legal-summary draft from the case material"),
+        ("[2]", "Claim parsing", "Extract citation-bearing statements and typed references"),
+        ("[3]", "Evidence retrieval", "Match Act, provision type and identifier; retrieve text"),
+        ("[4]", "NLI verification", "Compare each claim with bare or identity-labelled statutory text"),
+    ]
+    for x, item in zip(top_x, top):
+        box(x, top_y, bw, bh, *item)
+
+    cy = top_y + bh // 2
+    arrow([(top_x[0] + bw, cy), (top_x[1] - 20, cy)], "right")
+    arrow([(top_x[1] + bw, cy), (top_x[2] - 20, cy)], "right")
+    arrow([(top_x[2] + bw, cy), (top_x[3] - 20, cy)], "right")
+
+    bottom_y = 610
+    # Serpentine flow: after NLI, only eligible flagged claims enter the correction path.
+    bottom = [
+        (1880, "[5]", "Selective correction", "Rewrite only the first eligible flagged claim"),
+        (1280, "[6]", "Scope gate", "Reject unauthorized changes or edits outside the target span"),
+        (680, "[6b]", "Sibling regression", "Check neighboring claims, citations and ordinal integrity"),
+        (80, "[7]", "Narrow re-verification", "Accept a replacement only when the new claim is ENTAILED"),
+    ]
+    for x, number, heading, body in bottom:
+        box(x, bottom_y, bw, bh, number, heading, body)
+
+    arrow([(top_x[3] + bw // 2, top_y + bh), (top_x[3] + bw // 2, bottom_y - 24)], "down")
+    by = bottom_y + bh // 2
+    arrow([(1880, by), (1800, by)], "left")
+    arrow([(1280, by), (1200, by)], "left")
+    arrow([(680, by), (600, by)], "left")
+
+    # Route a validated edit to final assembly; all rejected/unchanged paths preserve original text.
+    final_x, final_y, final_w, final_h = 600, 1080, 1200, 220
+    arrow([(340, bottom_y + bh), (340, 1000), (1200, 1000), (1200, final_y - 24)], "down")
+    draw.rounded_rectangle((final_x, final_y, final_x + final_w, final_y + final_h),
+                           radius=24, fill=(235, 244, 237), outline=(45, 85, 55), width=5)
+    title = "Final assembly"
+    bb = draw.textbbox((0, 0), title, font=final_heading_font)
+    draw.text((final_x + (final_w - (bb[2] - bb[0])) / 2, final_y + 30), title,
+              fill=(25, 55, 35), font=final_heading_font)
+    body = "Accepted corrections are retained; failed, unsupported or ineligible edits leave the original text unchanged"
+    body_lines = wrap(body, final_body_font, final_w - 90)
+    y0 = final_y + 115
+    for line in body_lines:
+        bb = draw.textbbox((0, 0), line, font=final_body_font)
+        draw.text((final_x + (final_w - (bb[2] - bb[0])) / 2, y0), line,
+                  fill=(35, 55, 40), font=final_body_font)
+        y0 += 52
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    image.save(output_path, format="PNG", optimize=True)
+    return output_path
+
+
 def sanitize_figure(image_path: Path, output_dir: Path) -> Path:
     """Remove project-identifying labels and source-path footers for blind review."""
     image = Image.open(image_path).convert("RGB")
     width, height = image.size
     name = image_path.name
     if name == "D04_complete_pipeline.png":
-        # The top title contains the project name; the footer exposes internal paths.
-        image = image.crop((0, 120, width, height - 130))
+        # Replace the dense source diagram with a larger, anonymous, legible pipeline figure.
+        return draw_pipeline_figure(output_dir / name)
     elif name == "F02_gold01_accuracy_macro_f1.png":
         # Retain plotted data and model/threshold context; remove source-path footer.
         image = image.crop((0, 0, width, height - 100))
