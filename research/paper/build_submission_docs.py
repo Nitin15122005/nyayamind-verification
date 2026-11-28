@@ -151,10 +151,12 @@ def sanitize_figure(image_path: Path, output_dir: Path) -> Path:
             right_font = ImageFont.truetype(font_path, 25)
         except OSError:
             left_font = right_font = ImageFont.load_default()
-        draw.rectangle((180, 108, 920, 148), fill="white")
-        draw.rectangle((1330, 108, 2260, 148), fill="white")
-        draw.text((205, 112), "Bare-premise condition", fill=(90, 90, 90), font=left_font)
-        draw.text((1350, 112), "Statutory-identity-labelled condition", fill=(35, 95, 170), font=right_font)
+        draw.rectangle((170, 105, 940, 190), fill="white")
+        draw.rectangle((1310, 105, 2260, 190), fill="white")
+        draw.text((205, 108), "Bare-premise condition", fill=(90, 90, 90), font=left_font)
+        draw.text((205, 150), "Correct on diagonal: 308 / 420 items", fill=(90, 90, 90), font=ImageFont.truetype(font_path, 21))
+        draw.text((1350, 108), "Statutory-identity-labelled condition", fill=(35, 95, 170), font=right_font)
+        draw.text((1350, 150), "Correct on diagonal: 408 / 420 items", fill=(35, 95, 170), font=ImageFont.truetype(font_path, 21))
         image = image.crop((0, 0, width, height - 112))
     elif name == "F06_evidence_coverage_209_paired.png":
         # Replace the unique upstream system name and remove internal source paths.
@@ -164,8 +166,8 @@ def sanitize_figure(image_path: Path, output_dir: Path) -> Path:
             font = ImageFont.truetype(font_path, 25)
         except OSError:
             font = ImageFont.load_default()
-        draw.rectangle((180, 62, width - 100, 112), fill="white")
-        draw.text((250, 72), "Same 50 case summaries and generator pass; evidence matched independently per arm; no claims lost evidence",
+        draw.rectangle((150, 60, width - 80, 128), fill="white")
+        draw.text((250, 75), "Same 50 case summaries and generator pass; evidence matched independently per arm; no claims lost evidence",
                   fill=(65, 65, 65), font=font)
         image = image.crop((0, 0, width, height - 105))
     output_dir.mkdir(parents=True, exist_ok=True)
