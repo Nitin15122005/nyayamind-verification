@@ -1,0 +1,43 @@
+name: GOLD-01 cluster statistics reproduction
+
+on:
+  pull_request:
+    paths:
+      - "research/prototype/evaluation/scripts/reproduce_gold01_cluster_statistics.py"
+      - "research/prototype/outputs/gold01_bare_results.jsonl"
+      - "research/prototype/outputs/gold01_labeled_results.jsonl"
+      - "research/prototype/outputs/gold01_clustered_analysis.json"
+  push:
+    branches: [main]
+    paths:
+      - "research/prototype/evaluation/scripts/reproduce_gold01_cluster_statistics.py"
+      - "research/prototype/outputs/gold01_bare_results.jsonl"
+      - "research/prototype/outputs/gold01_labeled_results.jsonl"
+      - "research/prototype/outputs/gold01_clustered_analysis.json"
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Reproduce paired cluster statistics
+        run: |
+          python research/prototype/evaluation/scripts/reproduce_gold01_cluster_statistics.py \
+            --output gold01_cluster_statistics_reproduced.json
+
+      - name: Upload reproduction output
+        uses: actions/upload-artifact@v4
+        with:
+          name: gold01-cluster-statistics
+          path: gold01_cluster_statistics_reproduced.json
+          if-no-files-found: error
