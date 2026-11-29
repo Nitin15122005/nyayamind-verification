@@ -99,6 +99,9 @@ def configure_document(doc, title):
     caption.font.color.rgb = RGBColor(0, 0, 0)
     doc.core_properties.title = title
     doc.core_properties.subject = "Double-anonymous research manuscript"
+    # Avoid leaking the build account or repository identity through Office metadata.
+    for field in ("author", "last_modified_by", "comments", "keywords", "category", "identifier", "language"):
+        setattr(doc.core_properties, field, "")
     add_page_number(sec.footer.paragraphs[0])
 
 
