@@ -101,3 +101,14 @@ A subsequent GitHub Actions run completed successfully (run 46267402652; artifac
 - Ablation: removing NLI verdict/confidence lowers statement macro-F1 from 0.4016 to 0.2954; removing provision-identity features changes legal-reference macro-F1 only from 0.4212 to 0.4207. These exploratory results do not show that statutory identity is the decisive signal for reference correctness.
 
 This follow-up does **not** complete the missing direct evaluation of the frozen bare and labelled NLI predictions against both workbook targets. It is a different model and task. It therefore does not resolve the core premise-framing criticism. The auxiliary report records the full metrics and limitations.
+
+
+### 6.1 Matched-condition construction check
+
+I also rechecked the fixture builder rather than relying on a loose string-prefix heuristic. The builder constructs each attributed hypothesis from the same canonical provision text as its un-attributed counterpart, using a deterministic lowercasing of the first character after the attribution prefix. Reconstructing the exact prefix from each row's provision type, number, subsection, and Act name yields complete normalized matched pairs:
+
+- 59/59 E1 verbatim ↔ E2 attributed pairs;
+- 33/33 E3 paraphrase ↔ E4 attributed pairs;
+- 59/59 C1 negated ↔ C2 attributed pairs.
+
+This confirms that the attribution-factor conditions are paired at the underlying canonical-provision/hypothesis level. It strengthens the internal construction validity of the benchmark's attribution contrast. It does **not** resolve the central concern: in the attributed arms, the hypothesis contains an identity statement that the bare premise omits by construction. The missing counterfactual is still a separately scored hypothesis-normalisation arm (bare premise with the attribution prefix removed), alongside explicit wrong-identity controls.
