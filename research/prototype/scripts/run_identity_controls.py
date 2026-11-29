@@ -54,7 +54,7 @@ def normalized_hypothesis(item: dict) -> str:
             f"{item['benchmark_id']}: attribution prefix does not match "
             "the provision metadata; refusing silent normalization"
         )
-    return item["hypothesis"][match.end():]
+    normalized = item["hypothesis"][match.end():]\n    # The benchmark builder lowercases the first character after the\n    # attribution comma. Restore sentence-initial casing so the normalized\n    # hypothesis is text-identical to its canonical evidence/paraphrase.\n    return normalized[:1].upper() + normalized[1:]
 
 
 def wrong_number(number: str) -> str:
@@ -77,7 +77,7 @@ def wrong_type(provision_type: str) -> str:
 
 
 def build_control_rows(items: list[dict]) -> list[dict]:
-    """Create eight paired conditions; no model inference or label guessing."""
+    """Create paired conditions; identity challenges target ENTAILED source rows."""
     rows = []
     for item in items:
         if not item.get("factor_attribution"):
