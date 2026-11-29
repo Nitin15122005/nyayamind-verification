@@ -57,7 +57,7 @@ def test_control_builder_creates_eight_conditions_per_attributed_source():
     }
 
 
-def test_wrong_identity_entailment_targets_are_nei_but_contradiction_is_preserved():
+def test_wrong_identity_entailment_targets_are_nei_and_are_not_applied_to_contradictions():
     rows = module.build_control_rows([item()])
     by_condition = {row["condition"]: row for row in rows}
     for name in ("wrong_same_act_number", "wrong_same_number_act", "wrong_provision_type"):
@@ -65,6 +65,7 @@ def test_wrong_identity_entailment_targets_are_nei_but_contradiction_is_preserve
     assert by_condition["identity_only"]["expected_label"] == module.NOT_ENOUGH_INFORMATION
 
     contradiction = module.build_control_rows([item(expected="CONTRADICTED")])
-    by_condition = {row["condition"]: row for row in contradiction}
-    for name in ("wrong_same_act_number", "wrong_same_number_act", "wrong_provision_type"):
-        assert by_condition[name]["expected_label"] == module.CONTRADICTED
+    assert {row["condition"] for row in contradiction} == {
+        "bare_original", "bare_hypothesis_normalized",
+        "labelled_original", "labelled_hypothesis_normalized",
+    }
