@@ -1,6 +1,6 @@
 # Title Page
 
-**Manuscript title:** Statutory-Identity-Aware Verification of AI-Generated Indian Legal Summaries
+**Manuscript title:** Where Should Statutory Identity Be Checked? A Critical Evaluation of NLI Premise Framing for Indian Legal Claims
 
 **Target journal:** *Artificial Intelligence and Law*
 
