@@ -46,3 +46,18 @@ This file previously described the separate lawyer-review annotation study and P
 ## Release decision
 
 **Keep the manuscript as a draft pending the author and independent-review gates above.** The Phase-3 statistical reproduction and Word-package build are recorded as successful, but they do not constitute author approval, legal validation, or acceptance by the target journal.
+
+
+## Latest auxiliary lawyer-workbook run — 29 November 2026
+
+GitHub Actions run 46267402652 completed successfully. The normalized workbook and alignment audit were regenerated; the case-grouped out-of-fold majority baseline and structured-signal logistic-regression evaluation were rerun. The artifact (ID 15311824446) was downloaded and inspected.
+
+- 251 annotation rows, 45 cases; 220 uniquely reference-aligned rows across 44 cases.
+- 30 ambiguous reference alignments and one typed Section/Rule mismatch excluded.
+- Statement correctness: structured model accuracy 0.4227 / macro-F1 0.4016; same-fold majority baseline 0.5818 / 0.2452.
+- Legal-reference correctness: structured model accuracy 0.4500 / macro-F1 0.4212; same-fold majority baseline 0.6000 / 0.2500.
+- Case-cluster paired bootstrap (2,000 replicates): structured model has lower accuracy but higher macro-F1 than the majority baseline for both targets.
+- This is a separate structured-feature logistic-regression task. It is not the DeBERTa premise-framing experiment, does not map NLI labels directly to Yes/No/Partially, and does not establish legal correctness or validate GOLD-01.
+- Annotation provenance remains incomplete; original judgments and dates are absent; repeated rows and source-row cross-references remain a limitation.
+
+Detailed numbers and feature ablations are in [LAWYER_REVIEW_AUXILIARY_EVALUATION.md](./LAWYER_REVIEW_AUXILIARY_EVALUATION.md).
