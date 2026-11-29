@@ -23,7 +23,7 @@ def item(condition="E2_verbatim_attributed", expected="ENTAILED"):
         "act_name": "The Indian Penal Code, 1860",
         "evidence_text": "Whoever commits murder shall be punished with death.",
         "hypothesis": "According to Section 302 of The Indian Penal Code, 1860, "
-                      "whoever commits murder shall be punished with death.",
+                      "Whoever commits murder shall be punished with death.",
         "expected_label": expected,
     }
 
