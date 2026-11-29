@@ -261,11 +261,22 @@ def main() -> int:
     with predictions_path.open("w", encoding="utf-8") as handle:
         for row in scored:
             handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+    source_items = {
+        r["benchmark_id"]: r for r in items if r.get("factor_attribution")
+    }
+    source_condition_counts = defaultdict(int)
+    source_label_counts = defaultdict(int)
+    for source in source_items.values():
+        source_condition_counts[source["condition"]] += 1
+        source_label_counts[source["expected_label"]] += 1
+
     report = {
         "experiment": "GOLD-01 statutory identity discriminative controls",
         "benchmark_path": str(args.benchmark),
         "benchmark_sha256": hashlib.sha256(args.benchmark.read_bytes()).hexdigest(),
-        "n_source_items": len({r["benchmark_id"] for r in scored}),
+        "n_source_items": len(source_items),
+        "source_items_by_condition": dict(sorted(source_condition_counts.items())),
+        "source_items_by_expected_label": dict(sorted(source_label_counts.items())),
         "n_scored_pairs": len(scored),
         "model_id": config["verification"]["model_id"],
         "model_revision": args.revision,
