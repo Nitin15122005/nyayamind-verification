@@ -90,26 +90,31 @@ def build_control_rows(items: list[dict]) -> list[dict]:
              format_premise(evidence, "labeled", ptype, number, act),
              normalized, source_label,
              "Tests whether identity in both strings is redundant after hypothesis normalization."),
-            ("wrong_same_act_number",
-             format_premise(evidence, "labeled", ptype, wrong_number(number), act),
-             original,
-             NOT_ENOUGH_INFORMATION if source_label == ENTAILED else source_label,
-             "Premise identity changes to another number in the same Act; text is unchanged."),
-            ("wrong_same_number_act",
-             format_premise(evidence, "labeled", ptype, number, wrong_act(act)),
-             original,
-             NOT_ENOUGH_INFORMATION if source_label == ENTAILED else source_label,
-             "Premise identity changes to another Act; text is unchanged."),
-            ("wrong_provision_type",
-             format_premise(evidence, "labeled", wrong_type(ptype), number, act),
-             original,
-             NOT_ENOUGH_INFORMATION if source_label == ENTAILED else source_label,
-             "Premise provision type changes; text and number are unchanged."),
-            ("identity_only",
-             f"{ptype} {number} of {act}",
-             original, NOT_ENOUGH_INFORMATION,
-             "Identity metadata without statutory text should not establish the operative proposition."),
         ]
+        # Wrong-identity and identity-only controls have unambiguous expected
+        # labels on ENTAILED source rows. On CONTRADICTED source rows, changing
+        # the premise's identity makes the text no longer evidence for the
+        # cited provision, so forcing CONTRADICTED would conflate source
+        # identity with the proposition's textual polarity.
+        if source_label == ENTAILED:
+            variants.extend([
+                ("wrong_same_act_number",
+                 format_premise(evidence, "labeled", ptype, wrong_number(number), act),
+                 original, NOT_ENOUGH_INFORMATION,
+                 "Premise identity changes to another number in the same Act; text is unchanged."),
+                ("wrong_same_number_act",
+                 format_premise(evidence, "labeled", ptype, number, wrong_act(act)),
+                 original, NOT_ENOUGH_INFORMATION,
+                 "Premise identity changes to another Act; text is unchanged."),
+                ("wrong_provision_type",
+                 format_premise(evidence, "labeled", wrong_type(ptype), number, act),
+                 original, NOT_ENOUGH_INFORMATION,
+                 "Premise provision type changes; text and number are unchanged."),
+                ("identity_only",
+                 f"{ptype} {number} of {act}",
+                 original, NOT_ENOUGH_INFORMATION,
+                 "Identity metadata without statutory text should not establish the operative proposition."),
+            ])
         for condition, premise, hypothesis, expected, rationale in variants:
             rows.append({
                 "benchmark_id": item["benchmark_id"],
