@@ -13,6 +13,11 @@ import json
 import math
 from collections import defaultdict
 from pathlib import Path
+import sys
+
+_PROTOTYPE_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(_PROTOTYPE_ROOT.parent.parent))
+sys.path.insert(0, str(_PROTOTYPE_ROOT))
 
 import yaml
 
