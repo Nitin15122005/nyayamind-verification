@@ -69,3 +69,27 @@ def test_wrong_identity_entailment_targets_are_nei_and_are_not_applied_to_contra
         "bare_original", "bare_hypothesis_normalized",
         "labelled_original", "labelled_hypothesis_normalized",
     }
+
+def test_hypothesis_normalization_handles_builder_optional_subsection():
+    source = item()
+    source["hypothesis"] = (
+        "According to Section 302(1) of The Indian Penal Code, 1860, "
+        "whoever commits murder shall be punished with death."
+    )
+    assert module.normalized_hypothesis(source) == (
+        "whoever commits murder shall be punished with death."
+    )
+
+
+def test_hypothesis_normalization_still_rejects_wrong_act_name():
+    source = item()
+    source["hypothesis"] = (
+        "According to Section 302 of The Indian Evidence Act, "
+        "whoever commits murder shall be punished with death."
+    )
+    try:
+        module.normalized_hypothesis(source)
+    except ValueError as exc:
+        assert "prefix does not match" in str(exc)
+    else:
+        raise AssertionError("wrong Act prefix was silently normalized")
