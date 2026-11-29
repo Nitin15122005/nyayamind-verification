@@ -1,10 +1,10 @@
 # Word submission build and formatting check
 
-**Date:** 2026-11-28  
-**Workflow:** [Build journal submission Word files](https://github.com/Nitin15122005/nyayamind-verification/actions/runs/46162161992)  
+**Date:** 2026-11-28 (latest successful build: workflow run 46162476800)  
+**Workflow:** [Build journal submission Word files](https://github.com/Nitin15122005/nyayamind-verification/actions/runs/46162476800)  
 **Workflow result:** success  
-**Workflow artifact:** `nyayamind-word-submission-draft` (artifact ID 15270536047)  
-**Workflow artifact SHA-256:** `509fc8c82fc46e21fd68c5781d7cff5f5bad37f0e8fcb273437eea666a49bb94`
+**Workflow artifact:** `nyayamind-word-submission-draft` (artifact ID 15270407660)  
+**Workflow artifact SHA-256:** `89c8bdf3410b884a8aa2e7ef884cf3f0f0c3b44d25d6a5b782aa50a602ce6357`
 
 ## Generated files
 
@@ -39,7 +39,7 @@ The anonymous manuscript contains four embedded figures and one editable Word ta
 
 The author-anonymized `ESM_1.zip` contains the controlled benchmark fixture, frozen bare/labelled predictions, metrics, saved cluster-analysis record, paired 209-claim records and metrics, and two standard-library Python reproduction scripts.
 
-Both scripts were executed from the extracted archive:
+Both scripts were executed from the extracted archive. The latest Word-build workflow also completed successfully after the final related-work citation update:
 
 - GOLD-01: **PASS** — 420 paired examples, 59 clusters, point estimates, both confidence intervals, and cluster sign-flip p-value reproduced against the saved record.
 - Paired natural-data coverage: **PASS** — 209 claims, 132 versus 147 matches, 15 gains, zero losses, and continuity-corrected McNemar p = 0.0003005976 reproduced against the saved record.
