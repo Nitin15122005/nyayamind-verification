@@ -87,3 +87,17 @@ For statement correctness, the supplied labels are Yes=43, No=73, Partially=135.
 ## 5. Decision
 
 **Do not submit the current manuscript.** The current GOLD-01 aggregate result is a valid result on its constructed benchmark, but the manuscript's central interpretation is not established. The article should be rebuilt around the discriminative question of where statutory identity is checked (premise, normalized hypothesis, or separate typed identity check), with wrong-identity conditions and the lawyer-workbook analysis. If those experiments do not show a meaningful distinction, the project should not force a premise-framing novelty claim; it may instead become a transparent negative/methodological study or a system paper with appropriately modest claims.
+
+
+## 6. Follow-up: latest lawyer-workbook workflow (29 November 2026)
+
+A subsequent GitHub Actions run completed successfully (run 46267402652; artifact 15311824446). The workflow regenerated the normalized workbook/alignment audit and reran the grouped majority baseline and structured-signal evaluation. The downloaded artifact was inspected.
+
+- Alignment: 251/251 exact statement matches; 220 uniquely reference-aligned rows across 44 cases; 30 ambiguous reference alignments; one Section/Rule type mismatch.
+- Source workbook diagnostics: 45 cases, 10 repeated case–statement–provision groups (20 rows), two exact content-duplicate groups, and 316 source-row cross-reference diagnostics (for example, “As row N”).
+- Structured logistic regression on 220 rows: statement correctness accuracy 0.4227, macro-F1 0.4016; legal-reference correctness accuracy 0.4500, macro-F1 0.4212.
+- Same-fold grouped majority baseline: statement accuracy 0.5818, macro-F1 0.2452; reference accuracy 0.6000, macro-F1 0.2500.
+- Paired case-cluster bootstrap: model-minus-majority accuracy intervals are below zero for both targets; macro-F1 intervals are above zero. The result is a trade-off, not an overall win.
+- Ablation: removing NLI verdict/confidence lowers statement macro-F1 from 0.4016 to 0.2954; removing provision-identity features changes legal-reference macro-F1 only from 0.4212 to 0.4207. These exploratory results do not show that statutory identity is the decisive signal for reference correctness.
+
+This follow-up does **not** complete the missing direct evaluation of the frozen bare and labelled NLI predictions against both workbook targets. It is a different model and task. It therefore does not resolve the core premise-framing criticism. The auxiliary report records the full metrics and limitations.
