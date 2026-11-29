@@ -10,7 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import math
+import re
 from collections import defaultdict
 from pathlib import Path
 import sys
@@ -33,20 +33,28 @@ LABEL_MAP = {
 }
 
 
-def citation_prefix(item: dict) -> str:
-    return (f"According to {item['provision_type']} "
-            f"{item['provision_number']} of {item['act_name']}, ")
-
-
 def normalized_hypothesis(item: dict) -> str:
-    prefix = citation_prefix(item)
-    hypothesis = item["hypothesis"]
-    if not hypothesis.startswith(prefix):
+    # The fixture builder inserts an optional subsection between the
+    # provision number and "of" (e.g. Section 302(1) of ...), but does not
+    # serialize subsection as a separate metadata field. Capture that
+    # optional citation component while requiring type, number, and Act
+    # to match the fixture metadata exactly.
+    prefix_pattern = re.compile(
+        r"^According to "
+        + re.escape(str(item["provision_type"]))
+        + r"\\s+"
+        + re.escape(str(item["provision_number"]))
+        + r"(?:\\([^)]*\\))?\\s+of\\s+"
+        + re.escape(str(item["act_name"]))
+        + r",\\s+"
+    )
+    match = prefix_pattern.match(item["hypothesis"])
+    if not match:
         raise ValueError(
             f"{item['benchmark_id']}: attribution prefix does not match "
             "the provision metadata; refusing silent normalization"
         )
-    return hypothesis[len(prefix):]
+    return item["hypothesis"][match.end():]
 
 
 def wrong_number(number: str) -> str:
