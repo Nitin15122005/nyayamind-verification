@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -31,7 +32,7 @@ def item(condition="E2_verbatim_attributed", expected="ENTAILED"):
 def test_hypothesis_normalization_removes_only_exact_citation_prefix():
     source = item()
     assert module.normalized_hypothesis(source) == (
-        "whoever commits murder shall be punished with death."
+        "Whoever commits murder shall be punished with death."
     )
 
 
@@ -53,14 +54,14 @@ def test_control_builder_creates_eight_conditions_per_attributed_source():
     assert conditions == {
         "bare_original", "bare_hypothesis_normalized", "labelled_original",
         "labelled_hypothesis_normalized", "wrong_same_act_number",
-        "wrong_same_number_act", "wrong_provision_type", "identity_only",
+        "wrong_same_number_act", "synthetic_impossible_type", "identity_only",
     }
 
 
 def test_wrong_identity_entailment_targets_are_nei_and_are_not_applied_to_contradictions():
     rows = module.build_control_rows([item()])
     by_condition = {row["condition"]: row for row in rows}
-    for name in ("wrong_same_act_number", "wrong_same_number_act", "wrong_provision_type"):
+    for name in ("wrong_same_act_number", "wrong_same_number_act", "synthetic_impossible_type"):
         assert by_condition[name]["expected_label"] == module.NOT_ENOUGH_INFORMATION
     assert by_condition["identity_only"]["expected_label"] == module.NOT_ENOUGH_INFORMATION
 
@@ -77,7 +78,7 @@ def test_hypothesis_normalization_handles_builder_optional_subsection():
         "whoever commits murder shall be punished with death."
     )
     assert module.normalized_hypothesis(source) == (
-        "whoever commits murder shall be punished with death."
+        "Whoever commits murder shall be punished with death."
     )
 
 
@@ -93,3 +94,120 @@ def test_hypothesis_normalization_still_rejects_wrong_act_name():
         assert "prefix does not match" in str(exc)
     else:
         raise AssertionError("wrong Act prefix was silently normalized")
+
+
+BARE_PAIR = {
+    "E2_verbatim_attributed": "E1_verbatim",
+    "E4_paraphrase_attributed": "E3_paraphrase_bare",
+    "C2_negated_attributed": "C1_negated_bare",
+}
+
+
+def fixture_items():
+    path = ROOT / "outputs" / "controlled_verifier_benchmark.jsonl"
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()
+            if line.strip()]
+
+
+def test_every_normalized_hypothesis_equals_its_paired_bare_hypothesis():
+    items = fixture_items()
+    bare = {(row["evidence_key"], row["condition"]): row["hypothesis"] for row in items}
+    attributed = [row for row in items if row["factor_attribution"]]
+    assert len(attributed) == 151
+    mismatches = [
+        row["benchmark_id"] for row in attributed
+        if module.normalized_hypothesis(row).encode("utf-8")
+        != bare[(row["evidence_key"], BARE_PAIR[row["condition"]])].encode("utf-8")
+    ]
+    assert mismatches == []
+
+
+def substituted_rows(condition):
+    return [row for row in module.build_control_rows(fixture_items())
+            if row["condition"] == condition]
+
+
+def identity(row, prefix=""):
+    names = ("act_name", "provision_type", "provision_number")
+    return tuple(row[prefix + name] for name in names)
+
+
+def pool_by_key():
+    return {record.dataset_citation_key: record for record in module.load_evidence_pool()}
+
+
+def assert_substitute_is_a_real_pool_record(row, pool):
+    record = pool[row["substituted_evidence_key"]]
+    assert identity(row, "substituted_") == (
+        record.act, record.provision_type, str(record.provision_number))
+    assert identity(row, "substituted_") != identity(row)
+    source = pool[row["evidence_key"]]
+    assert row["premise"] == (
+        f"{record.provision_type} {record.provision_number} of {record.act}: "
+        f"{source.canonical_text.strip()}")
+    assert row["expected_label"] == module.NOT_ENOUGH_INFORMATION
+    assert row["synthetic_identity"] is False
+    return source, record
+
+
+def test_same_act_substitutes_exist_in_pool_and_differ_from_original():
+    pool = pool_by_key()
+    rows = substituted_rows("wrong_same_act_number")
+    assert len(rows) == 88
+    for row in rows:
+        source, record = assert_substitute_is_a_real_pool_record(row, pool)
+        assert record.act_norm == source.act_norm
+
+
+def test_different_act_substitutes_exist_in_pool_with_their_own_type():
+    pool = pool_by_key()
+    rows = substituted_rows("wrong_same_number_act")
+    assert len(rows) == 92
+    for row in rows:
+        source, record = assert_substitute_is_a_real_pool_record(row, pool)
+        assert record.act_norm != source.act_norm
+        assert ((row["substituted_provision_type"] == "Article")
+                == (row["substituted_act_name"] == "Constitution of India"))
+
+
+def test_only_single_provision_acts_lack_a_same_act_substitute():
+    missing = module.unavailable_substitutions(fixture_items(), module.load_evidence_pool())
+    assert {(row["evidence_key"], row["condition"]) for row in missing} == {
+        ("Section 27 in The Arms Act, 1959", "wrong_same_act_number"),
+        ("Section 138 in The Negotiable Instruments Act, 1881", "wrong_same_act_number"),
+    }
+    assert len(missing) == 4
+
+
+def test_synthetic_type_is_flagged_and_changes_only_the_type():
+    pool_identities = {(r.act, r.provision_type, str(r.provision_number))
+                       for r in module.load_evidence_pool()}
+    rows = substituted_rows("synthetic_impossible_type")
+    assert len(rows) == 92
+    for row in rows:
+        assert row["synthetic_identity"] is True
+        assert row["substituted_evidence_key"] is None
+        assert row["substituted_provision_type"] != row["provision_type"]
+        assert row["substituted_provision_number"] == row["provision_number"]
+        assert row["substituted_act_name"] == row["act_name"]
+        assert identity(row, "substituted_") not in pool_identities
+        assert row["expected_label"] == module.NOT_ENOUGH_INFORMATION
+
+
+def test_identity_only_rows_expect_nei_and_contain_no_statutory_text():
+    pool = pool_by_key()
+    rows = substituted_rows("identity_only")
+    assert len(rows) == 92
+    for row in rows:
+        assert row["expected_label"] == module.NOT_ENOUGH_INFORMATION
+        assert pool[row["evidence_key"]].canonical_text.strip() not in row["premise"]
+
+
+def test_substitution_is_deterministic_and_shared_by_verbatim_and_paraphrase():
+    items = fixture_items()
+    assert module.build_control_rows(items) == module.build_control_rows(list(items))
+    for condition in ("wrong_same_act_number", "wrong_same_number_act"):
+        chosen = {}
+        for row in substituted_rows(condition):
+            key = row["substituted_evidence_key"]
+            assert chosen.setdefault(row["evidence_key"], key) == key

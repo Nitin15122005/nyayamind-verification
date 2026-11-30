@@ -21,11 +21,15 @@ sys.path.insert(0, str(_PROTOTYPE_ROOT))
 
 import yaml
 
+from src.claim_parser import normalize_act
+from src.data_loader import EvidenceRecord, load_usable_evidence
 from src.verifier import (
     ENTAILED, CONTRADICTED, NOT_ENOUGH_INFORMATION, format_premise,
 )
 
 MODEL_REVISION = "6f5cf0a2b59cabb106aca4c287eed12e357e90eb"
+SUBSTITUTION_SEED = 42
+SYNTHETIC_CONDITIONS = ("synthetic_impossible_type",)
 LABEL_MAP = {
     "entailment": ENTAILED,
     "contradiction": CONTRADICTED,
@@ -42,11 +46,11 @@ def normalized_hypothesis(item: dict) -> str:
     prefix_pattern = re.compile(
         r"^According to "
         + re.escape(str(item["provision_type"]))
-        + r"\\s+"
+        + r"\s+"
         + re.escape(str(item["provision_number"]))
-        + r"(?:\\([^)]*\\))?\\s+of\\s+"
+        + r"(?:\([^)]*\))?\s+of\s+"
         + re.escape(str(item["act_name"]))
-        + r",\\s+"
+        + r",\s+"
     )
     match = prefix_pattern.match(item["hypothesis"])
     if not match:
@@ -54,21 +58,58 @@ def normalized_hypothesis(item: dict) -> str:
             f"{item['benchmark_id']}: attribution prefix does not match "
             "the provision metadata; refusing silent normalization"
         )
-    normalized = item["hypothesis"][match.end():]\n    # The benchmark builder lowercases the first character after the\n    # attribution comma. Restore sentence-initial casing so the normalized\n    # hypothesis is text-identical to its canonical evidence/paraphrase.\n    return normalized[:1].upper() + normalized[1:]
+    normalized = item["hypothesis"][match.end():]
+    # The benchmark builder lowercases the first character after the
+    # attribution comma. Restore sentence-initial casing so the normalized
+    # hypothesis is text-identical to its canonical evidence/paraphrase.
+    return normalized[:1].upper() + normalized[1:]
 
 
-def wrong_number(number: str) -> str:
-    import re
-    match = re.match(r"^(\d+)(.*)$", str(number))
-    if match:
-        return f"{int(match.group(1)) + 1}{match.group(2)}"
-    return f"{number}X"
+def load_evidence_pool() -> list[EvidenceRecord]:
+    """The 59 audited statute records GOLD-01 was built from, in stable order."""
+    config = yaml.safe_load(
+        (_PROTOTYPE_ROOT / "config/prototype.yaml").read_text(encoding="utf-8")
+    )
+    repo_root = _PROTOTYPE_ROOT.parent.parent
+    _, pool = load_usable_evidence(
+        repo_root / config["paths"]["canonical_statutes"],
+        repo_root / config["paths"]["evidence_audit"],
+        set(config["usable_evidence_verdicts"]),
+    )
+    return sorted(pool, key=lambda record: record.dataset_citation_key)
 
 
-def wrong_act(act: str) -> str:
-    return ("The Indian Penal Code, 1860"
-            if act.strip().lower() != "the indian penal code, 1860"
-            else "Constitution of India")
+def _choose(candidates: list[EvidenceRecord], condition: str,
+            source_key: str) -> EvidenceRecord | None:
+    """Seeded choice keyed on the evidence record, so a verbatim row and its
+    paraphrase share one substitute. SHA-256 ranking (not `random`) keeps the
+    choice identical across Python versions and platforms."""
+    if not candidates:
+        return None
+    return min(candidates, key=lambda record: hashlib.sha256(
+        f"{SUBSTITUTION_SEED}|{condition}|{source_key}|"
+        f"{record.dataset_citation_key}".encode("utf-8")
+    ).hexdigest())
+
+
+def same_act_substitute(item: dict, pool: list[EvidenceRecord]) -> EvidenceRecord | None:
+    """A different audited provision of the same Act; None if the pool has none."""
+    act_norm = normalize_act(item["act_name"])
+    return _choose(
+        [r for r in pool if r.act_norm == act_norm
+         and (r.provision_type, str(r.provision_number))
+         != (item["provision_type"], str(item["provision_number"]))],
+        "wrong_same_act_number", item["evidence_key"],
+    )
+
+
+def different_act_substitute(item: dict, pool: list[EvidenceRecord]) -> EvidenceRecord | None:
+    """An audited provision of another Act, with its own correct type and number."""
+    act_norm = normalize_act(item["act_name"])
+    return _choose(
+        [r for r in pool if r.act_norm != act_norm],
+        "wrong_same_number_act", item["evidence_key"],
+    )
 
 
 def wrong_type(provision_type: str) -> str:
@@ -76,8 +117,15 @@ def wrong_type(provision_type: str) -> str:
     return next(value for value in choices if value.lower() != provision_type.lower())
 
 
-def build_control_rows(items: list[dict]) -> list[dict]:
-    """Create paired conditions; identity challenges target ENTAILED source rows."""
+def build_control_rows(items: list[dict],
+                       pool: list[EvidenceRecord] | None = None) -> list[dict]:
+    """Create paired conditions; identity challenges target ENTAILED source rows.
+
+    A substitution condition is omitted for a source row when the audited pool
+    holds no valid substitute; see `unavailable_substitutions`.
+    """
+    if pool is None:
+        pool = load_evidence_pool()
     rows = []
     for item in items:
         if not item.get("factor_attribution"):
@@ -109,26 +157,37 @@ def build_control_rows(items: list[dict]) -> list[dict]:
         # the premise's identity makes the text no longer evidence for the
         # cited provision, so forcing CONTRADICTED would conflate source
         # identity with the proposition's textual polarity.
+        substitutes = {}
         if source_label == ENTAILED:
+            for condition, substitute, rationale in (
+                ("wrong_same_act_number", same_act_substitute(item, pool),
+                 "Premise identity changes to another audited provision of the same Act; text is unchanged."),
+                ("wrong_same_number_act", different_act_substitute(item, pool),
+                 "Premise identity changes to an audited provision of another Act; text is unchanged."),
+            ):
+                if substitute is not None:
+                    identity = (substitute.provision_type,
+                                str(substitute.provision_number), substitute.act)
+                    variants.append((
+                        condition, format_premise(evidence, "labeled", *identity),
+                        original, NOT_ENOUGH_INFORMATION, rationale,
+                    ))
+                    substitutes[condition] = (identity, substitute.dataset_citation_key)
+            synthetic = (wrong_type(ptype), number, act)
+            substitutes["synthetic_impossible_type"] = (synthetic, None)
             variants.extend([
-                ("wrong_same_act_number",
-                 format_premise(evidence, "labeled", ptype, wrong_number(number), act),
+                ("synthetic_impossible_type",
+                 format_premise(evidence, "labeled", *synthetic),
                  original, NOT_ENOUGH_INFORMATION,
-                 "Premise identity changes to another number in the same Act; text is unchanged."),
-                ("wrong_same_number_act",
-                 format_premise(evidence, "labeled", ptype, number, wrong_act(act)),
-                 original, NOT_ENOUGH_INFORMATION,
-                 "Premise identity changes to another Act; text is unchanged."),
-                ("wrong_provision_type",
-                 format_premise(evidence, "labeled", wrong_type(ptype), number, act),
-                 original, NOT_ENOUGH_INFORMATION,
-                 "Premise provision type changes; text and number are unchanged."),
+                 "Synthetic: provision type changes to one the Act does not use, so the "
+                 "identity does not exist; text and number are unchanged."),
                 ("identity_only",
                  f"{ptype} {number} of {act}",
                  original, NOT_ENOUGH_INFORMATION,
                  "Identity metadata without statutory text should not establish the operative proposition."),
             ])
         for condition, premise, hypothesis, expected, rationale in variants:
+            identity, substitute_key = substitutes.get(condition, (None, None))
             rows.append({
                 "benchmark_id": item["benchmark_id"],
                 "evidence_key": item["evidence_key"],
@@ -142,9 +201,29 @@ def build_control_rows(items: list[dict]) -> list[dict]:
                 "provision_type": ptype,
                 "provision_number": number,
                 "act_name": act,
+                "substituted_provision_type": identity[0] if identity else None,
+                "substituted_provision_number": identity[1] if identity else None,
+                "substituted_act_name": identity[2] if identity else None,
+                "substituted_evidence_key": substitute_key,
+                "synthetic_identity": condition in SYNTHETIC_CONDITIONS,
                 "rationale": rationale,
             })
     return rows
+
+
+def unavailable_substitutions(items: list[dict], pool: list[EvidenceRecord]) -> list[dict]:
+    """ENTAILED attributed rows that have no valid substitute, per condition."""
+    return [
+        {"benchmark_id": item["benchmark_id"], "evidence_key": item["evidence_key"],
+         "condition": condition, "reason": "no eligible provision in the audited pool"}
+        for item in items
+        if item.get("factor_attribution") and item["expected_label"] == ENTAILED
+        for condition, choose in (
+            ("wrong_same_act_number", same_act_substitute),
+            ("wrong_same_number_act", different_act_substitute),
+        )
+        if choose(item, pool) is None
+    ]
 
 
 def score_rows(rows: list[dict], model_id: str, revision: str,
@@ -247,7 +326,8 @@ def main() -> int:
     config = yaml.safe_load((root / "config/prototype.yaml").read_text(encoding="utf-8"))
     items = [json.loads(line) for line in args.benchmark.read_text(encoding="utf-8").splitlines()
              if line.strip()]
-    rows = build_control_rows(items)
+    pool = load_evidence_pool()
+    rows = build_control_rows(items, pool)
     if not rows:
         raise ValueError("No attribution-bearing benchmark items found")
     verification = config["verification"]
@@ -285,9 +365,13 @@ def main() -> int:
         "device": args.device,
         "expected_label_policy": {
             "wrong_identity_on_entailment": "NOT_ENOUGH_INFORMATION",
-            "wrong_identity_on_contradiction": "CONTRADICTED (textual contradiction remains)",
+            "wrong_identity_on_contradiction": "not constructed",
             "identity_only": "NOT_ENOUGH_INFORMATION",
         },
+        "substitution_seed": SUBSTITUTION_SEED,
+        "substitution_pool_size": len(pool),
+        "synthetic_conditions": list(SYNTHETIC_CONDITIONS),
+        "unavailable_substitutions": unavailable_substitutions(items, pool),
         "conditions": summarize(scored),
         "interpretation_warning": (
             "Constructed benchmark, not lawyer-annotated natural claims. "
