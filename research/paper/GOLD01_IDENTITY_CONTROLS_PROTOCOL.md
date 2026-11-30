@@ -1,6 +1,8 @@
 # GOLD-01 statutory-identity control experiment protocol
 
-**Status:** Design frozen before inference on the redesigned conditions. Inference is run by GitHub Actions. No outcomes are asserted in this protocol.
+**Status:** Design v2, frozen before any inference with this design. Inference is run by GitHub Actions. No outcomes are asserted in this protocol.
+
+**Earlier inference:** an earlier design was scored by two workflow runs on 2026-11-29, both of which uploaded predictions: 46271598049 at commit `9de7b85` and 46271621818 at commit `febe07f`. In both, conditions 1, 3 and 8 used the same inputs as here, and condition 7 used the same inputs under the name `wrong_provision_type`. Conditions 2 and 4 differ only in the first letter of the hypothesis. Conditions 5 and 6 used different, partly nonexistent identities, except that two condition 5 rows coincide. Design v2 is therefore prospective only for conditions 5 and 6. The negation audit was built from fixture text alone, without opening either run's predictions, but after those runs existed.
 
 ## Research question
 
@@ -29,7 +31,7 @@ Every attributed source row is evaluated in four common conditions:
 For source rows whose expected label is ENTAILED, four additional controls are evaluated while keeping the statutory text unchanged:
 
 5. **Different provision, same Act** (`wrong_same_act_number`): the label names a different real provision of the same Act.
-6. **Provision of a different Act** (`wrong_same_number_act`): the label names a real provision of another Act, with that provision's own type and number. The identifier is retained from the earlier design; the number is generally not the same.
+6. **Provision of a different Act** (`wrong_act_provision`): the label names a real provision of another Act, with that provision's own type and number.
 7. **Synthetic impossible type** (`synthetic_impossible_type`): the label changes only the provision type, to one the Act does not use (for example, an Article of the Indian Penal Code). **These identities are synthetic and do not exist.** Rows carry `synthetic_identity: true`, and the report lists the condition under `synthetic_conditions`. Report it separately from conditions 5 and 6.
 8. **Identity only:** provide the provision identifier without the statutory text.
 
@@ -37,7 +39,7 @@ For source rows whose expected label is ENTAILED, four additional controls are e
 
 - Pool: the 59 audited records GOLD-01 was built from (`canonical_statutes.jsonl` joined to `evidence_audit.jsonl`, verdicts VERIFIED_EXACT or VERIFIED_CONTENT). "Real" means present in this pool; several of its provisions have since been repealed or omitted.
 - Candidates: for condition 5, records of the same Act other than the source provision; for condition 6, records of any other Act.
-- Choice: the candidate with the smallest SHA-256 of `seed|condition|source evidence key|candidate evidence key`, with seed 42. It does not depend on the Python version or on any model output. The verbatim and paraphrased rows of one source provision share a substitute.
+- Choice: the candidate with the smallest SHA-256 of `seed|salt|source evidence key|candidate evidence key`, with seed 42. The salt is `wrong_same_act_number` for condition 5 and `wrong_same_number_act`, the former name of condition 6, for condition 6, so the rename does not change the draw. It does not depend on the Python version or on any model output. The verbatim and paraphrased rows of one source provision share a substitute.
 - Unavailable: the pool holds one provision each for the Arms Act, 1959 (Section 27) and the Negotiable Instruments Act, 1881 (Section 138). Their four ENTAILED rows have no same-Act substitute and are omitted from condition 5 rather than given an invented identity. The report lists them under `unavailable_substitutions`.
 
 ### Frozen row counts
@@ -46,7 +48,7 @@ For source rows whose expected label is ENTAILED, four additional controls are e
 |---|---:|
 | 1 to 4, each | 151 |
 | 5 `wrong_same_act_number` | 88 |
-| 6 `wrong_same_number_act` | 92 |
+| 6 `wrong_act_provision` | 92 |
 | 7 `synthetic_impossible_type` | 92 |
 | 8 `identity_only` | 92 |
 
@@ -59,6 +61,20 @@ Wrong-identity controls are restricted to ENTAILED source rows. On CONTRADICTED 
 - The four paired conditions retain the original constructed GOLD-01 label.
 - A wrong identity or identity-only premise is assigned NOT_ENOUGH_INFORMATION for an originally ENTAILED row.
 - These are operational NLI benchmark targets, not independent legal rulings. They test whether identity metadata is treated as necessary context; they do not establish the actual legal effect or temporal applicability of a provision.
+
+## Negation audit and pre-specified sensitivity analysis
+
+`scripts/audit_negation.py` scans all C1 and C2 rows, using text only, and writes `research/paper/negation_audit.csv`. No label or fixture text is changed. It flags:
+
+- a "No ..." or "Nothing ..." subject combined with an inserted "shall not" or "may not" (7 provisions; Article 22 also meets the next rule);
+- an inserted "not" that scopes over a "without" phrase (Section 173 CrPC, plus Article 22);
+- "It is not the case that" prefixed to text that is not a sentence (Article 31, Section 2 of the Industrial Disputes Act, Section 201 IPC).
+
+This flags 11 of 59 provisions: 22 fixture rows (11 C1, 11 C2) and the 44 identity-control rows derived from the C2 rows (11 in each of conditions 1 to 4). Conditions 5 to 8 use ENTAILED rows only and are unaffected.
+
+Grammatical rows with negatives in separate clauses are not flagged. Nor are scope-ambiguous universals ("Every High Court shall not ..."), rows in which only one of several clauses is negated, or Section 10 of the Income Tax Act, whose retained heading still says "not included".
+
+**Pre-specified rule:** primary results are reported on all rows AND, as a sensitivity analysis, with flagged rows excluded. The report gives both, as `conditions` and `sensitivity_excluding_negation_flagged`. The flagged set must not change after inference with this design.
 
 ## Analysis plan
 

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import csv
 import importlib.util
 import json
 import sys
@@ -11,6 +12,10 @@ sys.path.insert(0, str(ROOT))
 spec = importlib.util.spec_from_file_location("run_identity_controls", SCRIPT)
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
+audit_spec = importlib.util.spec_from_file_location(
+    "audit_negation", ROOT / "scripts" / "audit_negation.py")
+audit_module = importlib.util.module_from_spec(audit_spec)
+audit_spec.loader.exec_module(audit_module)
 
 
 def item(condition="E2_verbatim_attributed", expected="ENTAILED"):
@@ -54,14 +59,14 @@ def test_control_builder_creates_eight_conditions_per_attributed_source():
     assert conditions == {
         "bare_original", "bare_hypothesis_normalized", "labelled_original",
         "labelled_hypothesis_normalized", "wrong_same_act_number",
-        "wrong_same_number_act", "synthetic_impossible_type", "identity_only",
+        "wrong_act_provision", "synthetic_impossible_type", "identity_only",
     }
 
 
 def test_wrong_identity_entailment_targets_are_nei_and_are_not_applied_to_contradictions():
     rows = module.build_control_rows([item()])
     by_condition = {row["condition"]: row for row in rows}
-    for name in ("wrong_same_act_number", "wrong_same_number_act", "synthetic_impossible_type"):
+    for name in ("wrong_same_act_number", "wrong_act_provision", "synthetic_impossible_type"):
         assert by_condition[name]["expected_label"] == module.NOT_ENOUGH_INFORMATION
     assert by_condition["identity_only"]["expected_label"] == module.NOT_ENOUGH_INFORMATION
 
@@ -161,7 +166,7 @@ def test_same_act_substitutes_exist_in_pool_and_differ_from_original():
 
 def test_different_act_substitutes_exist_in_pool_with_their_own_type():
     pool = pool_by_key()
-    rows = substituted_rows("wrong_same_number_act")
+    rows = substituted_rows("wrong_act_provision")
     assert len(rows) == 92
     for row in rows:
         source, record = assert_substitute_is_a_real_pool_record(row, pool)
@@ -206,8 +211,52 @@ def test_identity_only_rows_expect_nei_and_contain_no_statutory_text():
 def test_substitution_is_deterministic_and_shared_by_verbatim_and_paraphrase():
     items = fixture_items()
     assert module.build_control_rows(items) == module.build_control_rows(list(items))
-    for condition in ("wrong_same_act_number", "wrong_same_number_act"):
+    for condition in ("wrong_same_act_number", "wrong_act_provision"):
         chosen = {}
         for row in substituted_rows(condition):
             key = row["substituted_evidence_key"]
             assert chosen.setdefault(row["evidence_key"], key) == key
+
+
+def committed_audit():
+    with audit_module.AUDIT_PATH.open(encoding="utf-8", newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+def test_committed_negation_audit_matches_a_fresh_scan():
+    flagged, _ = audit_module.audit(fixture_items(), module)
+    assert committed_audit() == flagged
+
+
+def test_negation_audit_flags_c1_c2_pairs_and_every_derived_control_row():
+    rows = committed_audit()
+    items = {row["benchmark_id"]: row for row in fixture_items()}
+    fixture = [row for row in rows if row["row_type"] == "fixture"]
+    control = [row for row in rows if row["row_type"] == "identity_control"]
+    by_condition = {
+        condition: {row["evidence_key"] for row in fixture if row["condition"] == condition}
+        for condition in ("C1_negated_bare", "C2_negated_attributed")}
+    assert by_condition["C1_negated_bare"] == by_condition["C2_negated_attributed"]
+    assert len(fixture) == 22
+    assert all(row["text"] == items[row["row_id"]]["hypothesis"] for row in fixture)
+    assert all(row["expected_label"] == "CONTRADICTED" and row["reason"] for row in rows)
+    c2_ids = {row["row_id"] for row in fixture if row["condition"] == "C2_negated_attributed"}
+    expected = {(row["benchmark_id"], row["condition"])
+                for row in module.build_control_rows(fixture_items())
+                if row["benchmark_id"] in c2_ids}
+    assert {(row["benchmark_id"], row["condition"]) for row in control} == expected
+    assert len(control) == len(expected) == 44
+
+
+def test_report_gives_primary_and_flagged_excluded_summaries():
+    rows = module.build_control_rows(fixture_items())
+    for row in rows:
+        row["predicted_label"] = row["expected_label"]
+        row["correct"] = True
+    flagged = module.load_flagged_ids(audit_module.AUDIT_PATH)
+    both = module.summarize_both(rows, flagged)
+    primary = both["conditions"]
+    sensitivity = both["sensitivity_excluding_negation_flagged"]
+    for condition in primary:
+        dropped = 11 if primary[condition]["n"] == 151 else 0
+        assert sensitivity[condition]["n"] == primary[condition]["n"] - dropped

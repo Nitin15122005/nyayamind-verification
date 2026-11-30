@@ -8,6 +8,7 @@ pinned below; it is NOT claimed to reproduce the unpinned September 2026 run.
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import json
 import re
@@ -29,6 +30,12 @@ from src.verifier import (
 
 MODEL_REVISION = "6f5cf0a2b59cabb106aca4c287eed12e357e90eb"
 SUBSTITUTION_SEED = 42
+# Seed strings are fixed so that renaming a condition never changes which
+# provisions are drawn. wrong_act_provision was first drawn under its old name.
+SUBSTITUTION_SALT = {
+    "wrong_same_act_number": "wrong_same_act_number",
+    "wrong_act_provision": "wrong_same_number_act",
+}
 SYNTHETIC_CONDITIONS = ("synthetic_impossible_type",)
 LABEL_MAP = {
     "entailment": ENTAILED,
@@ -87,7 +94,7 @@ def _choose(candidates: list[EvidenceRecord], condition: str,
     if not candidates:
         return None
     return min(candidates, key=lambda record: hashlib.sha256(
-        f"{SUBSTITUTION_SEED}|{condition}|{source_key}|"
+        f"{SUBSTITUTION_SEED}|{SUBSTITUTION_SALT[condition]}|{source_key}|"
         f"{record.dataset_citation_key}".encode("utf-8")
     ).hexdigest())
 
@@ -108,7 +115,7 @@ def different_act_substitute(item: dict, pool: list[EvidenceRecord]) -> Evidence
     act_norm = normalize_act(item["act_name"])
     return _choose(
         [r for r in pool if r.act_norm != act_norm],
-        "wrong_same_number_act", item["evidence_key"],
+        "wrong_act_provision", item["evidence_key"],
     )
 
 
@@ -162,7 +169,7 @@ def build_control_rows(items: list[dict],
             for condition, substitute, rationale in (
                 ("wrong_same_act_number", same_act_substitute(item, pool),
                  "Premise identity changes to another audited provision of the same Act; text is unchanged."),
-                ("wrong_same_number_act", different_act_substitute(item, pool),
+                ("wrong_act_provision", different_act_substitute(item, pool),
                  "Premise identity changes to an audited provision of another Act; text is unchanged."),
             ):
                 if substitute is not None:
@@ -220,7 +227,7 @@ def unavailable_substitutions(items: list[dict], pool: list[EvidenceRecord]) -> 
         if item.get("factor_attribution") and item["expected_label"] == ENTAILED
         for condition, choose in (
             ("wrong_same_act_number", same_act_substitute),
-            ("wrong_same_number_act", different_act_substitute),
+            ("wrong_act_provision", different_act_substitute),
         )
         if choose(item, pool) is None
     ]
@@ -312,12 +319,29 @@ def summarize(rows: list[dict]) -> dict:
     return summary
 
 
+def load_flagged_ids(path: Path) -> set[str]:
+    """GOLD-01 row IDs flagged by scripts/audit_negation.py (text-only audit)."""
+    with path.open(encoding="utf-8", newline="") as handle:
+        return {row["benchmark_id"] for row in csv.DictReader(handle)}
+
+
+def summarize_both(rows: list[dict], flagged: set[str]) -> dict:
+    """Primary summary on all rows, plus the sensitivity summary without flagged rows."""
+    return {
+        "conditions": summarize(rows),
+        "sensitivity_excluding_negation_flagged": summarize(
+            [row for row in rows if row["benchmark_id"] not in flagged]),
+    }
+
+
 def main() -> int:
     root = Path(__file__).resolve().parent.parent
     parser = argparse.ArgumentParser()
     parser.add_argument("--benchmark", type=Path,
                         default=root / "outputs/controlled_verifier_benchmark.jsonl")
     parser.add_argument("--output-dir", type=Path, default=root / "outputs/identity_controls")
+    parser.add_argument("--negation-audit", type=Path,
+                        default=root.parent / "paper/negation_audit.csv")
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--revision", default=MODEL_REVISION)
@@ -326,6 +350,7 @@ def main() -> int:
     config = yaml.safe_load((root / "config/prototype.yaml").read_text(encoding="utf-8"))
     items = [json.loads(line) for line in args.benchmark.read_text(encoding="utf-8").splitlines()
              if line.strip()]
+    flagged = load_flagged_ids(args.negation_audit)
     pool = load_evidence_pool()
     rows = build_control_rows(items, pool)
     if not rows:
@@ -372,7 +397,10 @@ def main() -> int:
         "substitution_pool_size": len(pool),
         "synthetic_conditions": list(SYNTHETIC_CONDITIONS),
         "unavailable_substitutions": unavailable_substitutions(items, pool),
-        "conditions": summarize(scored),
+        "negation_audit_path": str(args.negation_audit),
+        "negation_audit_sha256": hashlib.sha256(args.negation_audit.read_bytes()).hexdigest(),
+        "negation_flagged_benchmark_ids": sorted(flagged),
+        **summarize_both(scored, flagged),
         "interpretation_warning": (
             "Constructed benchmark, not lawyer-annotated natural claims. "
             "Wrong-identity conditions retain the source statutory text while "
