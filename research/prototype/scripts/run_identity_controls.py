@@ -322,7 +322,8 @@ def summarize(rows: list[dict]) -> dict:
 def load_flagged_ids(path: Path) -> set[str]:
     """GOLD-01 row IDs flagged by scripts/audit_negation.py (text-only audit)."""
     with path.open(encoding="utf-8", newline="") as handle:
-        return {row["benchmark_id"] for row in csv.DictReader(handle)}
+        return {row["benchmark_id"] for row in csv.DictReader(handle)
+                if row["decision"] == "flag"}
 
 
 def summarize_both(rows: list[dict], flagged: set[str]) -> dict:

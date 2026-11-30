@@ -3,6 +3,7 @@ from __future__ import annotations
 import csv
 import importlib.util
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -229,7 +230,7 @@ def test_committed_negation_audit_matches_a_fresh_scan():
 
 
 def test_negation_audit_flags_c1_c2_pairs_and_every_derived_control_row():
-    rows = committed_audit()
+    rows = [row for row in committed_audit() if row["decision"] == "flag"]
     items = {row["benchmark_id"]: row for row in fixture_items()}
     fixture = [row for row in rows if row["row_type"] == "fixture"]
     control = [row for row in rows if row["row_type"] == "identity_control"]
@@ -260,3 +261,21 @@ def test_report_gives_primary_and_flagged_excluded_summaries():
     for condition in primary:
         dropped = 11 if primary[condition]["n"] == 151 else 0
         assert sensitivity[condition]["n"] == primary[condition]["n"] - dropped
+
+
+def test_final_negation_decisions_and_exclusion_set():
+    rows = committed_audit()
+    by_decision = {decision: [row for row in rows if row["decision"] == decision]
+                   for decision in ("flag", "not_flag")}
+    assert (len(by_decision["flag"]), len(by_decision["not_flag"])) == (66, 54)
+    assert len(rows) == 120
+    flag_keys = {row["evidence_key"] for row in by_decision["flag"]}
+    left_in = {row["evidence_key"] for row in by_decision["not_flag"]}
+    assert left_in == set(audit_module.REVIEWED_NOT_FLAGGED)
+    assert not flag_keys & left_in
+    assert module.load_flagged_ids(audit_module.AUDIT_PATH) == {
+        row["benchmark_id"] for row in by_decision["flag"]}
+    universal = re.compile(r"(?:^|\. )(?:Every|All|Each|Any)\b[^.]*\b(?:shall|may|is) not\b")
+    for item in fixture_items():
+        if item["condition"] == "C1_negated_bare" and universal.search(item["hypothesis"]):
+            assert item["evidence_key"] in flag_keys | left_in

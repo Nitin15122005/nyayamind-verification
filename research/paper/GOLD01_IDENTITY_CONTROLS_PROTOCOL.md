@@ -1,8 +1,14 @@
 # GOLD-01 statutory-identity control experiment protocol
 
-**Status:** Design v2, frozen before any inference with this design. Inference is run by GitHub Actions. No outcomes are asserted in this protocol.
+**Status:** Design v2. Inference is run by GitHub Actions. No outcomes are asserted in this protocol.
 
-**Earlier inference:** an earlier design was scored by two workflow runs on 2026-11-29, both of which uploaded predictions: 46271598049 at commit `9de7b85` and 46271621818 at commit `febe07f`. In both, conditions 1, 3 and 8 used the same inputs as here, and condition 7 used the same inputs under the name `wrong_provision_type`. Conditions 2 and 4 differ only in the first letter of the hypothesis. Conditions 5 and 6 used different, partly nonexistent identities, except that two condition 5 rows coincide. Design v2 is therefore prospective only for conditions 5 and 6. The negation audit was built from fixture text alone, without opening either run's predictions, but after those runs existed.
+**Design status by condition:**
+
+- Conditions 5 and 6 are prospectively frozen: their design was fixed before any inference with it. Two of the 88 condition 5 rows coincide with rows scored earlier.
+- Conditions 1 to 4, 7 and 8 are re-runs of inputs scored in runs 46271598049 (`9de7b85`) and 46271621818 (`febe07f`) on 2026-11-29. Conditions 1, 3 and 8 use identical inputs. Condition 7 does too, under its earlier name `wrong_provision_type`. In conditions 2 and 4, 150 of 151 rows differ from the earlier input only in the case of the first letter of the hypothesis.
+- The negation rule post-dates those runs. The audit script reads fixture text only.
+
+[TEAM TO CONFIRM: whether earlier predictions were inspected]
 
 ## Research question
 
@@ -72,9 +78,25 @@ Wrong-identity controls are restricted to ENTAILED source rows. On CONTRADICTED 
 
 This flags 11 of 59 provisions: 22 fixture rows (11 C1, 11 C2) and the 44 identity-control rows derived from the C2 rows (11 in each of conditions 1 to 4). Conditions 5 to 8 use ENTAILED rows only and are unaffected.
 
-Grammatical rows with negatives in separate clauses are not flagged. Nor are scope-ambiguous universals ("Every High Court shall not ..."), rows in which only one of several clauses is negated, or Section 10 of the Income Tax Act, whose retained heading still says "not included".
+Grammatical rows with negatives in separate clauses are not flagged.
 
-**Pre-specified rule:** primary results are reported on all rows AND, as a sensitivity analysis, with flagged rows excluded. The report gives both, as `conditions` and `sensitivity_excluding_negation_flagged`. The flagged set must not change after inference with this design.
+### Borderline rows, decided by the same three rules
+
+None of these rows meets a rule, so none is flagged. Each is in the CSV with `decision` set to `not_flag`, its reason, and its derived control rows.
+
+| Provisions | Issue | Why not flagged |
+|---|---|---|
+| Articles 19, 226 and 227; s. 34 IPC; s. 66 Income Tax Act | Scope-ambiguous universal, such as "Every High Court shall not" | One "not" in a complete sentence; both readings contradict the source |
+| ss. 164 and 302 CrPC; s. 18 Land Acquisition Act | "Any ... may not" | One "not" in its clause, in a complete sentence; awkward, but contradicts the source |
+| s. 10 Income Tax Act | Retained heading still says "not included" | Nothing was inserted, and the sentence is complete; the inconsistency is outside the rules |
+
+"Every investigation ... shall not be completed without" (s. 173 CrPC) is also a universal, and stays flagged under the "without" rule.
+
+The audit CSV has 120 rows: 66 `flag` and 54 `not_flag`. Only `flag` rows are excluded in the sensitivity analysis.
+
+**The flagged set is final. It was fixed before the v2 results (run 46481842469) were inspected.**
+
+**Pre-specified rule:** primary results are reported on all rows AND, as a sensitivity analysis, with flagged rows excluded. The report gives both, as `conditions` and `sensitivity_excluding_negation_flagged`.
 
 ## Analysis plan
 
