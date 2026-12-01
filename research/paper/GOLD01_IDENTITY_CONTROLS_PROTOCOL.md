@@ -8,7 +8,7 @@
 - Conditions 1 to 4, 7 and 8 are re-runs of inputs scored in runs 46271598049 (`9de7b85`) and 46271621818 (`febe07f`) on 2026-11-29. Conditions 1, 3 and 8 use identical inputs. Condition 7 does too, under its earlier name `wrong_provision_type`. In conditions 2 and 4, 150 of 151 rows differ from the earlier input only in the case of the first letter of the hypothesis.
 - The negation rule post-dates those runs. The audit script reads fixture text only.
 
-[TEAM TO CONFIRM: whether earlier predictions were inspected]
+The authors report that the predictions from runs 46271598049 and 46271621818 were not inspected before the v2 design decisions. Because this cannot be independently verified, conditions 1-4, 7 and 8 are conservatively described as re-runs, and only conditions 5 and 6 as prospectively frozen.
 
 ## Research question
 
@@ -94,7 +94,7 @@ None of these rows meets a rule, so none is flagged. Each is in the CSV with `de
 
 The audit CSV has 120 rows: 66 `flag` and 54 `not_flag`. Only `flag` rows are excluded in the sensitivity analysis.
 
-**The flagged set is final. It was fixed before the v2 results (run 46481842469) were inspected.**
+**The flagged set is final. It was fixed before the v2 results (run of record 46490182381, commit `402888d`) were inspected.** Runs 46481842469 (`8adbe74`) and 46485098216 (`8cec7a9`) are earlier executions of the same v2 design, superseded and not analysed.
 
 **Pre-specified rule:** primary results are reported on all rows AND, as a sensitivity analysis, with flagged rows excluded. The report gives both, as `conditions` and `sensitivity_excluding_negation_flagged`.
 

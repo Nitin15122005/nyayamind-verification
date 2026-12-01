@@ -2,11 +2,11 @@
 
 Last updated: 2026-12-01. Branch: `paper/phase3-primary-manuscript-2026-11-28`.
 
-**State: design v2 frozen, pushed and scored by CI. Results not yet read: downloading run logs and artifacts needs GitHub authentication.** The manuscript has not been edited.
+**State: design v2 frozen, pushed and scored by CI. Run of record for identity controls: 46490182381 (commit `402888d`, artifact 15411272387). Results not yet read: downloading run logs and artifacts needs GitHub authentication.** Runs 46481842469 (`8adbe74`) and 46485098216 (`8cec7a9`) are earlier executions of the same v2 design, superseded and not analysed. The manuscript has not been edited.
 
 ## Earlier inference on the old design
 
-Two workflow runs on 2026-11-29 completed inference and uploaded predictions before the redesign: 46271598049 (`9de7b85`, artifact 15314407580) and 46271621818 (`febe07f`, artifact 15314328027, SHA-256 `4916d5a69ed5f4ca27ae2d125a60be75040a9d8f9983f32cc5efcb2ca92bea22`). An earlier version of this file said no identity-control row had been scored. That was wrong. [TEAM TO CONFIRM: whether earlier predictions were inspected]
+Two workflow runs on 2026-11-29 completed inference and uploaded predictions before the redesign: 46271598049 (`9de7b85`, artifact 15314407580) and 46271621818 (`febe07f`, artifact 15314328027, SHA-256 `4916d5a69ed5f4ca27ae2d125a60be75040a9d8f9983f32cc5efcb2ca92bea22`). An earlier version of this file said no identity-control row had been scored. That was wrong. The authors report that the predictions from runs 46271598049 and 46271621818 were not inspected before the v2 design decisions. Because this cannot be independently verified, conditions 1-4, 7 and 8 are conservatively described as re-runs, and only conditions 5 and 6 as prospectively frozen.
 
 | Condition | Rows | Same input as the earlier runs |
 |---|---:|---:|
@@ -28,6 +28,8 @@ Conditions 5 and 6 are prospectively frozen, apart from the two coinciding condi
 | `a7054c2` | Branch head before this work | yes |
 | `d27d103` | identity controls: freeze design before inference (protocol, code, tests) | yes |
 | `8adbe74` | identity controls: freeze design v2 before inference (rename, negation audit, sensitivity analysis) | yes |
+| `8cec7a9` | identity controls: final negation audit, design status and construction record | yes |
+| `402888d` | GOLD-01: add pinned-revision bare-vs-labelled rerun | yes |
 
 ## Environment
 
@@ -42,11 +44,11 @@ Python 3.11.9 on Windows, fresh `research/.venv`. Pins: torch 2.2.2+cpu, transfo
 | `PY -m py_compile research/prototype/scripts/run_identity_controls.py` (from the repository root) | exit 0 |
 | `PY -m pytest tests/test_identity_controls.py -q` | 17 passed |
 | `PY -m pytest tests -q -W ignore` | **crashed**, exit 139, access violation importing `sentencepiece` (run at `d27d103`; not repeated at `8adbe74`) |
-| `PY -c "import sentencepiece,sys,pytest; sys.exit(pytest.main(['tests','-q','-W','ignore','-rsfE','--tb=line']))"` | 366 passed, 3 subtests passed, 0 skipped, 0 failed |
+| `PY -c "import sentencepiece,sys,pytest; sys.exit(pytest.main(['tests','-q','-W','ignore','-rsfE','--tb=line']))"` | 371 passed, 3 subtests passed, 0 skipped, 0 failed (at `402888d`) |
 
 The crash is an import-order conflict: `PY -c "import sklearn,sentencepiece"` crashes by itself, and the reverse order does not. It reproduces without the identity tests. No test was skipped or changed to work around it. Whether it occurs on Linux is untested.
 
-An earlier run set `HF_HUB_OFFLINE=1` and failed 4 retrieval tests because the MiniLM embedder was not cached. The flag was removed; the 366-pass run above is without it.
+An earlier run set `HF_HUB_OFFLINE=1` and failed 4 retrieval tests because the MiniLM embedder was not cached. The flag was removed; the 371-pass run above is without it.
 
 The full suite loads models for existing tests (the MiniLM embedder, and the unpinned DeBERTa verifier in `test_correction_path_real_integration.py`). It ran before `d27d103` was committed. It scores none of the identity-control rows.
 
@@ -86,6 +88,33 @@ Reviewed against the same rules and not flagged: Articles 19, 226 and 227; ss. 3
 | Build journal submission Word files | 46481842427 | success | | |
 
 Hashes are the artifact digests GitHub reports. Not yet confirmed: that the log shows revision `6f5cf0a2b59cabb106aca4c287eed12e357e90eb`; confusion matrices; false-ENTAILED counts.
+
+## Workflow runs for `8cec7a9` and `402888d`
+
+| Commit | Workflow | Run ID | Outcome | Artifact | SHA-256 |
+|---|---|---|---|---|---|
+| `8cec7a9` | GOLD-01 statutory identity controls | 46485098216 | success | 15409193382 | `7f92c75c56d071b79f873b6a12af07601ec9ba4dfee8768192fe40eec18068f0` |
+| `8cec7a9` | GOLD-01 cluster statistics reproduction | 46485098203 | success | 15408269805 | `21803d00671cf4bd1c09096c5e18db1a65f4585f1e3272667a99b282163b3ad5` |
+| `8cec7a9` | Lawyer-review benchmark checks | 46485098213 | success | 15410165450 | `8e31e85bd9d5ff9975e46159c0eb93e5fda8bc459596efe8ae90868bf6ea55c2` |
+| `8cec7a9` | Build journal submission Word files | 46485098228 | success | 15409960802 | `49cb33d4815a49b35ce0b6037aa662c50afa8d577ddb9bb2931f2ac22b8c64f9` |
+| `402888d` | GOLD-01 pinned bare-vs-labelled rerun | 46490182682 | success | 15411592265 | `6f2ff6fff0afddde83f57b20da89f68dc2f8aa27f2a2168559699a2e92841541` |
+| `402888d` | GOLD-01 statutory identity controls | 46490182381 | success | 15411272387 | `c0cbb2ef397bd4e9991e7ac7fae5252c3796da921b5cff28bafac1ef4cb5f4e7` |
+| `402888d` | GOLD-01 cluster statistics reproduction | 46490182528 | success | 15410874819 | `815ef4e9527b14679be76eb64ce938a58f30dcf0c6e5a9d927e248b27223a8a3` |
+| `402888d` | Lawyer-review benchmark checks | 46490182622 | success | 15409799992 | `68b6c1e413b39b1eaea3a57de0ce35788e7ec8a55afb54470c5abb8f636692a6` |
+| `402888d` | Build journal submission Word files | 46490182383 | success | 15410498802 | `faf4c84acb171add6f358c763612f0d4be3a4b9aa90ceb03e5c93f7319beb1c4` |
+
+No identity-control artifact was opened while preparing this file.
+
+## Pinned GOLD-01 rerun (run 46490182682)
+
+`scripts/run_gold01_pinned.py` scores all 420 rows, bare and labelled, with model and tokenizer resolved to `6f5cf0a2b59cabb106aca4c287eed12e357e90eb` (weights SHA-256 `06d6fd89edd4f97816831626daafbdb0b029cf63bae8edc0bccab1d64e2e7707`). Each prediction row carries model and tokenizer revisions, library versions, seed 42 and input hashes.
+
+| Arm | Labels unchanged | Labels changed | Largest score difference | Predictions SHA-256 |
+|---|---:|---:|---:|---|
+| bare | 420 of 420 | 0 | 6.4e-06 | `12b9fc3685a28bcd1d386278c00257912b0b1effa54a28edd888166d75975ef2` |
+| labelled | 420 of 420 | 0 | 3.3e-06 | `994f28d7124e9a4c03984b6a63fb25741326bc569ca7eb93f21403c3984113ac` |
+
+No row changed its top class either. The existing cluster-statistics script on the new predictions returned PASS against the saved record (statistics file SHA-256 `12827aa5b0bd3a51602e220727e2be55066f024bcb2d7976d3003ecda83a4663`). A local Windows run gave the same labels on every row. The agreement supports, but does not prove, that the saved predictions came from this revision, because they record none.
 
 ## Cluster statistics workflow
 
