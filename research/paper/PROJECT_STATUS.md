@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-01. Branch: `paper/phase3-primary-manuscript-2026-11-28`.
 
-**State: design v2 frozen, pushed and scored by CI. Run of record for identity controls: 46490182381 (commit `402888d`, artifact 15411272387). Results not yet read: downloading run logs and artifacts needs GitHub authentication.** Runs 46481842469 (`8adbe74`) and 46485098216 (`8cec7a9`) are earlier executions of the same v2 design, superseded and not analysed. The manuscript has not been edited.
+**State: design v2 frozen, pushed and scored by CI. Run of record for identity controls: 46490182381 (commit `402888d`, artifact 15411272387). The results of this run have been inspected and analysed by the research lead.** The RoBERTa replication (run 46567780113, artifact 15449545816) is awaiting independent analysis. Runs 46481842469 (`8adbe74`) and 46485098216 (`8cec7a9`) are earlier executions of the same v2 design, superseded and not analysed. The manuscript has not been edited.
 
 ## Earlier inference on the old design
 
@@ -30,6 +30,8 @@ Conditions 5 and 6 are prospectively frozen, apart from the two coinciding condi
 | `8adbe74` | identity controls: freeze design v2 before inference (rename, negation audit, sensitivity analysis) | yes |
 | `8cec7a9` | identity controls: final negation audit, design status and construction record | yes |
 | `402888d` | GOLD-01: add pinned-revision bare-vs-labelled rerun | yes |
+| `3dd27e4` | identity controls: name run of record and record authors' inspection statement | yes, published with the `ff4542e` push |
+| `ff4542e` | identity controls: add pinned RoBERTa-large-MNLI replication | yes |
 
 ## Environment
 
@@ -42,13 +44,13 @@ Python 3.11.9 on Windows, fresh `research/.venv`. Pins: torch 2.2.2+cpu, transfo
 | Command | Result |
 |---|---|
 | `PY -m py_compile research/prototype/scripts/run_identity_controls.py` (from the repository root) | exit 0 |
-| `PY -m pytest tests/test_identity_controls.py -q` | 17 passed |
+| `PY -m pytest tests/test_identity_controls.py -q -W ignore` | 27 passed (at `ff4542e`) |
 | `PY -m pytest tests -q -W ignore` | **crashed**, exit 139, access violation importing `sentencepiece` (run at `d27d103`; not repeated at `8adbe74`) |
-| `PY -c "import sentencepiece,sys,pytest; sys.exit(pytest.main(['tests','-q','-W','ignore','-rsfE','--tb=line']))"` | 371 passed, 3 subtests passed, 0 skipped, 0 failed (at `402888d`) |
+| `PY -c "import sentencepiece,sys,pytest; sys.exit(pytest.main(['tests','-q','-W','ignore','-rsfE','--tb=line']))"` | 381 passed, 3 subtests passed, 0 skipped, 0 failed (at `ff4542e`) |
 
 The crash is an import-order conflict: `PY -c "import sklearn,sentencepiece"` crashes by itself, and the reverse order does not. It reproduces without the identity tests. No test was skipped or changed to work around it. Whether it occurs on Linux is untested.
 
-An earlier run set `HF_HUB_OFFLINE=1` and failed 4 retrieval tests because the MiniLM embedder was not cached. The flag was removed; the 371-pass run above is without it.
+An earlier run set `HF_HUB_OFFLINE=1` and failed 4 retrieval tests because the MiniLM embedder was not cached. The flag was removed; the 381-pass run above is without it.
 
 The full suite loads models for existing tests (the MiniLM embedder, and the unpinned DeBERTa verifier in `test_correction_path_real_integration.py`). It ran before `d27d103` was committed. It scores none of the identity-control rows.
 
@@ -87,7 +89,7 @@ Reviewed against the same rules and not flagged: Articles 19, 226 and 227; ss. 3
 | Lawyer-review benchmark checks | 46481841368 | success | | |
 | Build journal submission Word files | 46481842427 | success | | |
 
-Hashes are the artifact digests GitHub reports. Not yet confirmed: that the log shows revision `6f5cf0a2b59cabb106aca4c287eed12e357e90eb`; confusion matrices; false-ENTAILED counts.
+Hashes are the artifact digests GitHub reports. This run is superseded; the run of record is 46490182381.
 
 ## Workflow runs for `8cec7a9` and `402888d`
 
@@ -103,7 +105,22 @@ Hashes are the artifact digests GitHub reports. Not yet confirmed: that the log 
 | `402888d` | Lawyer-review benchmark checks | 46490182622 | success | 15409799992 | `68b6c1e413b39b1eaea3a57de0ce35788e7ec8a55afb54470c5abb8f636692a6` |
 | `402888d` | Build journal submission Word files | 46490182383 | success | 15410498802 | `faf4c84acb171add6f358c763612f0d4be3a4b9aa90ceb03e5c93f7319beb1c4` |
 
-No identity-control artifact was opened while preparing this file.
+No identity-control artifact was opened while preparing the entries above. The research lead has since inspected and analysed the results of 46490182381.
+
+## Workflow runs for `ff4542e`
+
+Pushed on 2026-12-01. The push also published `3dd27e4`, which had been held for the manuscript changes.
+
+| Workflow | Run ID | Outcome | Artifact | SHA-256 | Status |
+|---|---|---|---|---|---|
+| GOLD-01 statutory identity controls, RoBERTa job | 46567780113 | success | 15449545816 | `6bfbb52911a32aaec7ec0eff90ffaae34d4d80a972e0b9ed5338cec07dec5c1d` | **awaiting independent analysis** |
+| GOLD-01 statutory identity controls, DeBERTa job | 46567780113 | success | 15448607575 | `d032c7f4803f4fc7201fcbd5a9e628ee3c05a23ae56b320eb500e006515ea406` | repeat, not the run of record |
+| GOLD-01 pinned bare-vs-labelled rerun | 46567780147 | success | 15447944592 | `914497aaf75098e0c46e56352d0a6cee9ffb8555aced43c239985a07e438d298` | repeat of 46490182682 |
+| GOLD-01 cluster statistics reproduction | 46567779899 | success | 15449276646 | `08ad1d05e4a03d170a7483344f9e320faefad47a66d5b6c0d9c3c31af4f85ea2` | |
+| Lawyer-review benchmark checks | 46567779903 | success | 15447854882 | `be8b0f3f3caaaeb66e9b0b90ad8ac11d03542552c4b3765b9734e8df255505b2` | |
+| Build journal submission Word files | 46567779923 | success | 15448287959 | `8b9c2e8b8ad33b26c531fd37fb2d9cba75cf8e74389922374de44fb29c6b0d40` | |
+
+The RoBERTa job scored the same 968 frozen rows with `FacebookAI/roberta-large-mnli` at revision `2a8f12d27941090092df78e4ba6f0928eb5eac98`. The run fails if the model or tokenizer resolves to another revision. It is a replication added after the DeBERTa v2 results were inspected, not a pre-registered test.
 
 ## Pinned GOLD-01 rerun (run 46490182682)
 
