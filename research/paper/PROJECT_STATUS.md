@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-01. Branch: `paper/phase3-primary-manuscript-2026-11-28`.
 
-**State: design v2 frozen, pushed and scored by CI. Run of record for identity controls: 46490182381 (commit `402888d`, artifact 15411272387). The results of this run have been inspected and analysed by the research lead.** The RoBERTa replication (run 46567780113, artifact 15449545816) is awaiting independent analysis. Runs 46481842469 (`8adbe74`) and 46485098216 (`8cec7a9`) are earlier executions of the same v2 design, superseded and not analysed. The manuscript has not been edited.
+**State: design v2 frozen, pushed and scored by CI. Run of record for identity controls: 46490182381 (commit `402888d`, artifact 15411272387). The results of this run have been inspected and analysed by the research lead.** The RoBERTa replication (run 46567780113, artifact 15449545816) has been independently analysed by the research lead. Runs 46481842469 (`8adbe74`) and 46485098216 (`8cec7a9`) are earlier executions of the same v2 design, superseded and not analysed. The manuscript has not been edited.
 
 ## Earlier inference on the old design
 
@@ -107,14 +107,16 @@ Hashes are the artifact digests GitHub reports. This run is superseded; the run 
 
 No identity-control artifact was opened while preparing the entries above. The research lead has since inspected and analysed the results of 46490182381.
 
+**Caveat for run of record 46490182381:** Revision 6f5cf0a2… was requested via from_pretrained(revision=) and recorded in every row, but not verified after loading (post-load check added in ff4542e). Supporting evidence: the same pin, verified post-load, reproduced 840/840 GOLD-01 predictions (run 46490182682). Pending: comparison with the post-load-verified DeBERTa repeat, artifact 15448607575.
+
 ## Workflow runs for `ff4542e`
 
 Pushed on 2026-12-01. The push also published `3dd27e4`, which had been held for the manuscript changes.
 
 | Workflow | Run ID | Outcome | Artifact | SHA-256 | Status |
 |---|---|---|---|---|---|
-| GOLD-01 statutory identity controls, RoBERTa job | 46567780113 | success | 15449545816 | `6bfbb52911a32aaec7ec0eff90ffaae34d4d80a972e0b9ed5338cec07dec5c1d` | **awaiting independent analysis** |
-| GOLD-01 statutory identity controls, DeBERTa job | 46567780113 | success | 15448607575 | `d032c7f4803f4fc7201fcbd5a9e628ee3c05a23ae56b320eb500e006515ea406` | repeat, not the run of record |
+| GOLD-01 statutory identity controls, RoBERTa job | 46567780113 | success | 15449545816 | `6bfbb52911a32aaec7ec0eff90ffaae34d4d80a972e0b9ed5338cec07dec5c1d` | **independently analysed by the research lead** |
+| GOLD-01 statutory identity controls, DeBERTa job | 46567780113 | success | 15448607575 | `d032c7f4803f4fc7201fcbd5a9e628ee3c05a23ae56b320eb500e006515ea406` | repeat, not the run of record; comparison with 46490182381 pending |
 | GOLD-01 pinned bare-vs-labelled rerun | 46567780147 | success | 15447944592 | `914497aaf75098e0c46e56352d0a6cee9ffb8555aced43c239985a07e438d298` | repeat of 46490182682 |
 | GOLD-01 cluster statistics reproduction | 46567779899 | success | 15449276646 | `08ad1d05e4a03d170a7483344f9e320faefad47a66d5b6c0d9c3c31af4f85ea2` | |
 | Lawyer-review benchmark checks | 46567779903 | success | 15447854882 | `be8b0f3f3caaaeb66e9b0b90ad8ac11d03542552c4b3765b9734e8df255505b2` | |
