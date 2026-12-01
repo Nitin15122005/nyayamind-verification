@@ -25,6 +25,14 @@ Does the observed GOLD-01 premise-framing effect depend on putting statutory ide
 
 This is a pinned rerun, not a claim to reproduce the original unpinned September 2026 model weights.
 
+### Second-model replication
+
+Second-model replication added 1 Dec 2026, after the DeBERTa v2 results were inspected; same frozen inputs and analysis; reported as a replication, not a pre-registered test.
+
+- Verifier: `FacebookAI/roberta-large-mnli`, revision `2a8f12d27941090092df78e4ba6f0928eb5eac98`. The run fails if the model or tokenizer resolves to another revision.
+- Label order is read from the model's config. RoBERTa's order (contradiction, neutral, entailment) is the reverse of DeBERTa's, and a test checks both.
+- The same 968 rows, seed, confidence threshold (0.70), maximum length, report format and negation sensitivity analysis apply. The threshold is carried over unchanged and not retuned.
+
 ## Conditions
 
 Every attributed source row is evaluated in four common conditions:

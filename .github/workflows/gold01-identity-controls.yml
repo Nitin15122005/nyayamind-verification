@@ -44,3 +44,39 @@ jobs:
           name: gold01-statutory-identity-controls
           path: research/prototype/outputs/identity_controls/
           if-no-files-found: error
+
+  # Second-model replication on the same frozen rows. Separate job and artifact;
+  # the DeBERTa job above is unchanged.
+  identity-controls-roberta-large-mnli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      PYTHONPATH: research/prototype
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install pinned verifier dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch==2.2.2 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy==1.26.4 transformers==4.40.2 sentencepiece==0.2.2 PyYAML==6.0.3 pytest==9.1.1
+      - name: Run identity-control construction tests
+        run: |
+          cd research/prototype
+          python -m pytest tests/test_identity_controls.py -q
+      - name: Run pinned statutory identity control experiment (RoBERTa)
+        run: |
+          cd research/prototype
+          python scripts/run_identity_controls.py --device cpu --batch-size 8 \
+            --model-id FacebookAI/roberta-large-mnli \
+            --revision 2a8f12d27941090092df78e4ba6f0928eb5eac98 \
+            --output-dir outputs/identity_controls_roberta_large_mnli
+      - name: Upload per-item predictions and summary
+        uses: actions/upload-artifact@v4
+        with:
+          name: gold01-identity-controls-roberta-large-mnli
+          path: research/prototype/outputs/identity_controls_roberta_large_mnli/
+          if-no-files-found: error

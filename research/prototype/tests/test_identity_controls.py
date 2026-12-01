@@ -6,6 +6,9 @@ import json
 import re
 import sys
 from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "run_identity_controls.py"
@@ -279,3 +282,94 @@ def test_final_negation_decisions_and_exclusion_set():
     for item in fixture_items():
         if item["condition"] == "C1_negated_bare" and universal.search(item["hypothesis"]):
             assert item["evidence_key"] in flag_keys | left_in
+
+
+ROBERTA_ID = "FacebookAI/roberta-large-mnli"
+ROBERTA_REVISION = "2a8f12d27941090092df78e4ba6f0928eb5eac98"
+DEBERTA_ORDER = {0: "entailment", 1: "neutral", 2: "contradiction"}
+ROBERTA_ORDER = {0: "contradiction", 1: "neutral", 2: "entailment"}
+
+
+@pytest.mark.parametrize("model_id, revision, expected", [
+    (module.MODEL_ID, module.MODEL_REVISION, DEBERTA_ORDER),
+    (ROBERTA_ID, ROBERTA_REVISION, ROBERTA_ORDER),
+])
+def test_label_order_is_read_from_each_pinned_config(model_id, revision, expected):
+    from transformers import AutoConfig
+    config = AutoConfig.from_pretrained(model_id, revision=revision)
+    assert config._commit_hash == revision
+    assert module.label_order(config.id2label) == expected
+
+
+def test_label_order_refuses_unknown_labels():
+    with pytest.raises(ValueError, match="label map"):
+        module.label_order({0: "LABEL_0", 1: "LABEL_1", 2: "LABEL_2"})
+
+
+def fake_transformers(monkeypatch, id2label, commit="a" * 40, tokenizer="a" * 40):
+    """Stand-in checkpoint whose output index 2 always wins."""
+    import torch
+    import transformers
+
+    class FakeModel:
+        config = SimpleNamespace(id2label=id2label, _commit_hash=commit)
+
+        def to(self, device):
+            return self
+
+        def eval(self):
+            return self
+
+        def __call__(self, input_ids):
+            return SimpleNamespace(
+                logits=torch.tensor([[0.0, 0.0, 9.0]]).repeat(len(input_ids), 1))
+
+    def fake_tokenizer(premises, hypotheses, **kwargs):
+        return {"input_ids": torch.ones((len(premises), 4), dtype=torch.long)}
+
+    monkeypatch.setattr(transformers.AutoTokenizer, "from_pretrained",
+                        lambda *args, **kwargs: fake_tokenizer)
+    monkeypatch.setattr(transformers.AutoModelForSequenceClassification, "from_pretrained",
+                        lambda *args, **kwargs: FakeModel())
+    monkeypatch.setattr(module, "tokenizer_commit", lambda *args: tokenizer)
+
+
+def score_one():
+    rows = module.build_control_rows([item()])[:1]
+    return module.score_rows(rows, "fake/model", "a" * 40, 0.7, 512, "cpu", 8)[0]
+
+
+@pytest.mark.parametrize("order, verdict", [
+    (DEBERTA_ORDER, "CONTRADICTED"),
+    ({0: "CONTRADICTION", 1: "NEUTRAL", 2: "ENTAILMENT"}, "ENTAILED"),
+])
+def test_verdict_follows_the_config_label_order(monkeypatch, order, verdict):
+    fake_transformers(monkeypatch, order)
+    assert score_one()["predicted_label"] == verdict
+
+
+@pytest.mark.parametrize("wrong", [{"commit": "b" * 40}, {"commit": None},
+                                   {"tokenizer": "b" * 40}])
+def test_run_fails_when_resolved_revision_differs_from_pin(monkeypatch, wrong):
+    fake_transformers(monkeypatch, ROBERTA_ORDER, **wrong)
+    with pytest.raises(RuntimeError, match="resolved to revision"):
+        score_one()
+
+
+def test_default_model_keeps_deberta_pin_and_other_models_must_be_pinned():
+    assert module.resolve_pin(module.MODEL_ID, None) == module.MODEL_REVISION
+    assert module.resolve_pin(ROBERTA_ID, ROBERTA_REVISION) == ROBERTA_REVISION
+    with pytest.raises(ValueError, match="required"):
+        module.resolve_pin(ROBERTA_ID, None)
+    with pytest.raises(ValueError, match="full commit SHA"):
+        module.resolve_pin(ROBERTA_ID, "main")
+
+
+def test_constructed_rows_equal_the_968_frozen_rows():
+    path = ROOT / "outputs" / "identity_controls_construction.csv"
+    with path.open(encoding="utf-8", newline="") as handle:
+        frozen = list(csv.DictReader(handle))
+    built = [{key: "" if value is None else str(value) for key, value in row.items()}
+             for row in module.build_control_rows(fixture_items())]
+    assert len(frozen) == 968
+    assert built == frozen

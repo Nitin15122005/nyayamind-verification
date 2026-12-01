@@ -28,6 +28,7 @@ from src.verifier import (
     ENTAILED, CONTRADICTED, NOT_ENOUGH_INFORMATION, format_premise,
 )
 
+MODEL_ID = "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli"
 MODEL_REVISION = "6f5cf0a2b59cabb106aca4c287eed12e357e90eb"
 SUBSTITUTION_SEED = 42
 # Seed strings are fixed so that renaming a condition never changes which
@@ -233,6 +234,36 @@ def unavailable_substitutions(items: list[dict], pool: list[EvidenceRecord]) -> 
     ]
 
 
+def label_order(id2label: dict) -> dict[int, str]:
+    """Output index -> lower-case NLI label, as declared by the model's config."""
+    order = {int(index): str(label).lower() for index, label in id2label.items()}
+    if len(order) != len(LABEL_MAP) or set(order.values()) != set(LABEL_MAP):
+        raise ValueError(f"Unexpected checkpoint label map: {order}")
+    return order
+
+
+def tokenizer_commit(model_id: str, revision: str) -> str:
+    """Commit the tokenizer was read from: Hub caches use .../snapshots/<commit>/."""
+    from transformers.utils import cached_file
+    return Path(cached_file(model_id, "tokenizer_config.json", revision=revision)).parent.name
+
+
+def require_revision(part: str, resolved: str | None, pinned: str) -> None:
+    if resolved != pinned:
+        raise RuntimeError(f"{part} resolved to revision {resolved}, pinned {pinned}")
+
+
+def resolve_pin(model_id: str, revision: str | None) -> str:
+    """DeBERTa defaults to its pin; any other model must name a full commit SHA."""
+    if revision is None:
+        if model_id != MODEL_ID:
+            raise ValueError(f"--revision is required for {model_id}")
+        revision = MODEL_REVISION
+    if not re.fullmatch(r"[0-9a-f]{40}", revision):
+        raise ValueError(f"revision must be a full commit SHA, got {revision!r}")
+    return revision
+
+
 def score_rows(rows: list[dict], model_id: str, revision: str,
                threshold: float, max_length: int, device: str,
                batch_size: int) -> list[dict]:
@@ -245,9 +276,11 @@ def score_rows(rows: list[dict], model_id: str, revision: str,
         model_id, revision=revision, torch_dtype=dtype
     ).to(device)
     model.eval()
-    id2label = {int(k): str(v).lower() for k, v in model.config.id2label.items()}
-    if set(id2label.values()) != set(LABEL_MAP):
-        raise ValueError(f"Unexpected checkpoint label map: {id2label}")
+    require_revision("model", getattr(model.config, "_commit_hash", None), revision)
+    require_revision("tokenizer", tokenizer_commit(model_id, revision), revision)
+    id2label = label_order(model.config.id2label)
+    print(f"Loaded {model_id}: model and tokenizer at revision {revision}; "
+          f"label order {id2label}", flush=True)
 
     for start in range(0, len(rows), batch_size):
         batch = rows[start:start + batch_size]
@@ -345,8 +378,14 @@ def main() -> int:
                         default=root.parent / "paper/negation_audit.csv")
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument("--batch-size", type=int, default=8)
-    parser.add_argument("--revision", default=MODEL_REVISION)
+    parser.add_argument("--model-id", default=MODEL_ID)
+    parser.add_argument("--revision", default=None,
+                        help="Full commit SHA; defaults to the pin for the default model")
     args = parser.parse_args()
+    try:
+        revision = resolve_pin(args.model_id, args.revision)
+    except ValueError as exc:
+        parser.error(str(exc))
 
     config = yaml.safe_load((root / "config/prototype.yaml").read_text(encoding="utf-8"))
     items = [json.loads(line) for line in args.benchmark.read_text(encoding="utf-8").splitlines()
@@ -358,7 +397,7 @@ def main() -> int:
         raise ValueError("No attribution-bearing benchmark items found")
     verification = config["verification"]
     scored = score_rows(
-        rows, config["verification"]["model_id"], args.revision,
+        rows, args.model_id, revision,
         float(verification["confidence_threshold"]),
         int(verification["max_sequence_length"]), args.device, args.batch_size,
     )
@@ -384,8 +423,8 @@ def main() -> int:
         "source_items_by_condition": dict(sorted(source_condition_counts.items())),
         "source_items_by_expected_label": dict(sorted(source_label_counts.items())),
         "n_scored_pairs": len(scored),
-        "model_id": config["verification"]["model_id"],
-        "model_revision": args.revision,
+        "model_id": args.model_id,
+        "model_revision": revision,
         "confidence_threshold": float(verification["confidence_threshold"]),
         "max_sequence_length": int(verification["max_sequence_length"]),
         "device": args.device,
