@@ -4,6 +4,7 @@ Usage: python -I research/paper/audit_diagnostic_manuscript_numbers.py <artifact
 <artifacts dir> holds one folder per extracted artifact: deberta_record (15411272387),
 roberta (15449545816) and deberta_repeat (15448607575). Prints the recomputed facts as JSON.
 """
+import csv
 import hashlib
 import json
 import random
