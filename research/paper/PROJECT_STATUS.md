@@ -143,4 +143,4 @@ It re-analyses saved predictions (`gold01_bare_results.jsonl`, `gold01_labeled_r
 
 - Condition 5 omits four rows (Arms Act s. 27 and Negotiable Instruments Act s. 138, verbatim and paraphrased), as approved.
 - The seed string for condition 6 is still `wrong_same_number_act`. Changing it would have redrawn 90 of 92 substitutes.
-- Any push to the PR re-runs the identity experiment. Inputs and model are fixed, so reruns are expected to repeat the same predictions; this has not been checked.
+- Any push to the PR re-runs the identity experiment. One DeBERTa repeat (artifact 15448607575) matched the run of record on all 968 rows.
