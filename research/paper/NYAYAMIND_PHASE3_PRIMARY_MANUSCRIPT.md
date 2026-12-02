@@ -1,3 +1,5 @@
+**SUPERSEDED (2 December 2026)** by `NYAYAMIND_DIAGNOSTIC_MANUSCRIPT_v1.md`. Kept for reference only; do not edit or submit.
+
 # Where Should Statutory Identity Be Checked? A Critical Evaluation of NLI Premise Framing for Indian Legal Claims
 
 

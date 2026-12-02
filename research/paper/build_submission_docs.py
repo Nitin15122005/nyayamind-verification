@@ -307,10 +307,22 @@ def sanitize_figure(image_path: Path, output_dir: Path) -> Path:
     return output_path
 
 
-def build_docx(markdown_path: Path, output_path: Path, *, title_page=False):
+DEFAULT_DOC_TITLE = "Statutory-Identity-Aware Verification of AI-Generated Indian Legal Summaries"
+
+
+def strip_front_matter(lines):
+    """Drop a leading YAML block (--- ... ---) so it is not printed as body text."""
+    if lines and lines[0].strip() == "---":
+        for end in range(1, len(lines)):
+            if lines[end].strip() == "---":
+                return lines[end + 1:]
+    return lines
+
+
+def build_docx(markdown_path: Path, output_path: Path, *, title_page=False, doc_title=DEFAULT_DOC_TITLE):
     text = markdown_path.read_text(encoding="utf-8")
-    lines = text.splitlines()
-    title = "Submission title page" if title_page else "Statutory-Identity-Aware Verification of AI-Generated Indian Legal Summaries"
+    lines = strip_front_matter(text.splitlines())
+    title = "Submission title page" if title_page else doc_title
     doc = Document()
     configure_document(doc, title)
     i = 0
@@ -406,11 +418,18 @@ def main():
     parser.add_argument("--manuscript", type=Path, default=Path("research/paper/NYAYAMIND_PHASE3_PRIMARY_MANUSCRIPT.md"))
     parser.add_argument("--title-page", type=Path, default=Path("research/paper/NYAYAMIND_PHASE3_TITLE_PAGE.md"))
     parser.add_argument("--output-dir", type=Path, default=Path("dist/submission"))
+    parser.add_argument("--manuscript-output", default="anonymous_manuscript.docx",
+                        help="File name for the manuscript .docx inside --output-dir")
+    parser.add_argument("--doc-title", default=DEFAULT_DOC_TITLE,
+                        help="Title stored in the .docx metadata")
+    parser.add_argument("--no-title-page", action="store_true",
+                        help="Skip the title page (for drafts that have none)")
     args = parser.parse_args()
-    build_docx(args.manuscript, args.output_dir / "anonymous_manuscript.docx")
-    build_docx(args.title_page, args.output_dir / "title_page.docx", title_page=True)
-    print(f"Built {args.output_dir / 'anonymous_manuscript.docx'}")
-    print(f"Built {args.output_dir / 'title_page.docx'}")
+    build_docx(args.manuscript, args.output_dir / args.manuscript_output, doc_title=args.doc_title)
+    print(f"Built {args.output_dir / args.manuscript_output}")
+    if not args.no_title_page:
+        build_docx(args.title_page, args.output_dir / "title_page.docx", title_page=True)
+        print(f"Built {args.output_dir / 'title_page.docx'}")
 
 
 if __name__ == "__main__":
