@@ -6,6 +6,12 @@ on:
       - ".github/workflows/paper-word-build.yml"
       - "research/paper/NYAYAMIND_DIAGNOSTIC_MANUSCRIPT_v2_ANONYMISED.md"
       - "research/paper/NYAYAMIND_TITLE_PAGE_v2.md"
+      - "research/paper/build_esm_v2.py"
+      - "research/paper/negation_audit.csv"
+      - "research/prototype/scripts/diagnostic_stats.py"
+      - "research/prototype/outputs/identity_controls_construction.csv"
+      - "research/prototype/outputs/identity_controls_runs/**"
+      - "research/prototype/outputs/diagnostic_stats/**"
       - "research/paper/NYAYAMIND_DIAGNOSTIC_MANUSCRIPT_v1.md"
       - "research/paper/NYAYAMIND_PHASE3_PRIMARY_MANUSCRIPT.md"
       - "research/paper/NYAYAMIND_PHASE3_TITLE_PAGE.md"
@@ -21,6 +27,12 @@ on:
     paths:
       - "research/paper/NYAYAMIND_DIAGNOSTIC_MANUSCRIPT_v2_ANONYMISED.md"
       - "research/paper/NYAYAMIND_TITLE_PAGE_v2.md"
+      - "research/paper/build_esm_v2.py"
+      - "research/paper/negation_audit.csv"
+      - "research/prototype/scripts/diagnostic_stats.py"
+      - "research/prototype/outputs/identity_controls_construction.csv"
+      - "research/prototype/outputs/identity_controls_runs/**"
+      - "research/prototype/outputs/diagnostic_stats/**"
       - "research/paper/NYAYAMIND_DIAGNOSTIC_MANUSCRIPT_v1.md"
       - "research/paper/NYAYAMIND_PHASE3_PRIMARY_MANUSCRIPT.md"
       - "research/paper/NYAYAMIND_PHASE3_TITLE_PAGE.md"
@@ -70,8 +82,11 @@ jobs:
       - name: Build superseded Phase 3 manuscript (reference only)
         run: python research/paper/build_submission_docs.py --output-dir dist/superseded/phase3
 
-      - name: Build anonymized reproducibility archive
-        run: python research/paper/build_blind_review_archive.py --output dist/submission/ESM_1.zip
+      - name: Build anonymised Online Resource 1 for v2 (ESM_1.zip)
+        run: python research/paper/build_esm_v2.py --output dist/submission/ESM_1.zip
+
+      - name: Build superseded Phase 3 reproducibility archive (reference only)
+        run: python research/paper/build_blind_review_archive.py --output dist/superseded/phase3/ESM_1.zip
 
       - name: Upload Word submission files
         uses: actions/upload-artifact@v4

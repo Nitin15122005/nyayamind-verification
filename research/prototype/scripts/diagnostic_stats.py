@@ -3,7 +3,7 @@
 Usage: python -I diagnostic_stats.py PREDICTIONS.jsonl [--reps 10000] [--seed 20261201]
 Cluster bootstrap over provisions (evidence_key). The SAME resampled cluster sets are
 used for every condition, so conditions with identical per-item outcomes get identical
-intervals. Percentile intervals: 2.5th and 97.5th percentiles (numpy-free, 'lower' rule).
+intervals. Percentile intervals: 2.5th and 97.5th percentiles with linear interpolation between order statistics (numpy-free).
 """
 import argparse, collections, json, math, random
 

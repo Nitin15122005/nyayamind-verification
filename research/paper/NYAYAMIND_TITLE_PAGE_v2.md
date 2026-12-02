@@ -8,8 +8,6 @@
 2. **Nitin Sharma**, Department of Computer Science and Engineering, Sardar Patel Institute of Technology, Mumbai, Maharashtra, India. Email: nitin.sharma23@spit.ac.in
 3. **Darshan Yadav**, Department of Computer Science and Engineering, Sardar Patel Institute of Technology, Mumbai, Maharashtra, India. Email: darshan.yadav23@spit.ac.in
 
-ORCID iDs: [optional; add if the authors have them]
-
 ---
 
 ## Statements and Declarations
@@ -20,7 +18,7 @@ ORCID iDs: [optional; add if the authors have them]
 
 **Ethics approval and consent.** Not applicable. The study uses only publicly available statute text, and no human participants or personal data are involved.
 
-**Data and code availability.** The code, the constructed benchmark rows, the per-example predictions for both models and the analysis script are available at https://github.com/Nitin15122005/nyayamind-verification (commit to be fixed at submission). The archived prediction files are identified by the SHA-256 hashes given in the manuscript.
+**Data and code availability.** Online Resource 1 contains the constructed benchmark rows, the per-example predictions for both models, the negation audit and the analysis script. The full code repository (https://github.com/Nitin15122005/nyayamind-verification) will be cited with a permanent archive DOI on acceptance.
 
 **Author contributions.** All authors contributed to the study conception and design.
 - Nitin Sharma and Vedant Tamboli developed the prototype software.

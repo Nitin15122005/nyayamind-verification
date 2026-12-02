@@ -157,12 +157,23 @@ Every interval, count and McNemar p in v2 matches these outputs at the reported 
 
 Open points on v2:
 
-- §7.3 R4 says the 0.70 threshold "accounts for" DeBERTa's lower false-entailment rate in condition 7 compared with RoBERTa. Under arg-max, DeBERTa still entails 77/92 (84%), against RoBERTa's 90/92 (98%) thresholded and 92/92 arg-max. The threshold explains DeBERTa's 63% → 84% gap, not the whole gap to RoBERTa.
-- §5.2 says one analysis script reproduces every interval and paired statistic. The §5.3 interval [0.218, 0.251] comes from `reproduce_gold01_cluster_statistics.py` (seed 20261104, 20,000 resamples). Counts such as the E/C/N tallies, medians and sensitivity results are not produced by `diagnostic_stats.py`.
-- The `diagnostic_stats.py` docstring says the 'lower' percentile rule; the code interpolates linearly.
-- Reference [VERIFY] markers were removed in v2; the reference details were not re-checked here.
-- `ESM_1.zip` in the submission artifact is the Phase 3 supplementary archive, not a package for v2.
-- The prediction archives cited by hash in v2 exist only as GitHub artifacts, which expire; a permanent deposit is still needed.
+- Resolved in the lead's update of 2 December: R4 now states that the threshold lowers DeBERTa's rate from 84% to 63% and does not explain the gap to RoBERTa; §5.2 limits the script claim to Section 6; the `diagnostic_stats.py` docstring describes linear interpolation.
+- Open: Data and Code Availability says Online Resource 1 holds everything needed to check the reported results, but §5.3 (GOLD-01 re-run) cannot be checked from it. See `SUBMISSION_CHECKLIST.md`.
+- Open: the Section 4.1 instruments table has no number or caption.
+- References: 5 random entries verified against Crossref, arXiv and the ACL Anthology; capitalisation differences only. Demir and Canbaz (2026) is published at ICAIL 2026 and could cite that venue. The other 31 entries were not re-checked.
+
+**Online Resource 1.** `research/paper/build_esm_v2.py` builds `ESM_1.zip` for v2. It contains:
+
+- the 968 constructed rows and the negation audit;
+- both models' prediction files;
+- both `diagnostic_stats.json` outputs and `diagnostic_stats.py`;
+- a README.
+
+The run-of-record prediction files are committed under `research/prototype/outputs/identity_controls_runs/`, marked `-text` in `.gitattributes`. The build refuses to run unless their SHA-256 matches the run-of-record files. It also re-runs `diagnostic_stats.py` and requires the output to equal the shipped JSON.
+
+The zip is deterministic: local build SHA-256 `691fab5805709e916a2572a37e71d7d13edce10042a94d7c7e1d381c470fb49c`, identical on repeated builds. The inputs contained no absolute paths or identifiers, so nothing was removed. The build relativises paths and fails on identifiers if any appear in future. The Phase 3 archive now builds to `dist/superseded/phase3/ESM_1.zip`.
+
+**Submission checklist.** `SUBMISSION_CHECKLIST.md`: 8 PASS, 1 FAIL (the Online Resource 1 claim above). The publisher's guideline pages could not be read from this environment, so the rules checked are those listed by the research lead.
 
 **Word build.** The workflow builds `anonymous_manuscript.docx` from v2 and `title_page.docx` from the v2 title page, with superseded builds under `dist/superseded/`. Locally, the anonymised .docx contains no author names, emails, "NyayaMind", "SPIT" or GitHub URL in its text, tables, core or app properties or custom XML. Its only match is "Sharma A", a different co-author in two references (Joshi et al. 2024; Vats et al. 2023). The converter now renders Markdown backslash escapes correctly; the Phase 3 build output is unchanged.
 

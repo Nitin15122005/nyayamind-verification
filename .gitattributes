@@ -1,0 +1,2 @@
+# Run-of-record prediction files: keep exact bytes so their SHA-256 matches the artifacts.
+research/prototype/outputs/identity_controls_runs/** -text

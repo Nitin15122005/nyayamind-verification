@@ -180,7 +180,7 @@ For each condition we report:
 
 For conditions 1–4 we also report paired transitions between conditions on the same item, both in correctness and in predicted label.
 
-Items derived from the same provision are not independent. We therefore compute 95% confidence intervals by cluster bootstrap over provisions: 59 clusters, 10,000 resamples, seed 20261201, percentile intervals. The same resampled cluster sets are used for every condition, so conditions with identical per-item outcomes receive identical intervals. For paired correctness differences we report the exact McNemar test. Where a comparison is fixed by the construction, we report counts rather than significance tests. A single analysis script reproduces every interval and paired statistic in the paper from the per-example prediction files.
+Items derived from the same provision are not independent. We therefore compute 95% confidence intervals by cluster bootstrap over provisions: 59 clusters, 10,000 resamples, seed 20261201, percentile intervals. The same resampled cluster sets are used for every condition, so conditions with identical per-item outcomes receive identical intervals. For paired correctness differences we report the exact McNemar test. Where a comparison is fixed by the construction, we report counts rather than significance tests. One analysis script, included in Online Resource 1, reproduces every interval and paired statistic in Section 6 from the per-example prediction files. The interval in Section 5.3 comes from the original GOLD-01 cluster-statistics script, which uses its own seed and number of resamples.
 
 ### 5.3 Reproducing the original result
 
@@ -304,7 +304,7 @@ Within the limits of this benchmark, our results support four design recommendat
 - **R1. Check provision identity deterministically, before and separately from NLI.** Neither model reliably distinguishes provision types (Section 6.3) or near-identical numbers (304 vs 304B, Section 6.2), so identity should not be left to the NLI model. This is also how COLIEE's statute tasks are structured.
 - **R2. Remove the citation from the hypothesis before NLI.** This yields the full reference-alignment gain without relying on identity tokens in the premise (Section 6.1).
 - **R3. Give identity mismatch its own outcome.** It should be neither CONTRADICTED nor a trigger for text correction. A mismatch calls for correcting or flagging the citation, not rewriting the proposition. This matches the use of a Not Found label for unsupported citations in recent legal benchmarks (Demir and Canbaz 2026).
-- **R4. Report threshold effects separately.** In condition 7, every DeBERTa NEI outcome was a below-threshold fallback. None was a confident NEI prediction. The 0.70 threshold, not the model's own judgement, accounts for its apparently lower false-entailment rate compared with RoBERTa.
+- **R4. Report threshold effects separately.** In condition 7, every DeBERTa NEI outcome was a below-threshold fallback rather than a confident NEI prediction. The 0.70 threshold lowered DeBERTa's false-entailment rate from 84% (arg-max) to 63%. It does not explain the remaining gap to RoBERTa, whose arg-max label was ENTAILED for all 92 condition-7 pairs; the threshold changed only 2 of them.
 
 ### 7.4 Two models, one pattern
 
@@ -342,10 +342,15 @@ Verification systems for statutory claims should therefore check provision ident
 
 ## Data and Code Availability
 
-The code, the constructed benchmark rows, the per-example predictions for both models and the analysis script are available at [anonymised repository link for review]. Runs of record are identified by SHA-256 hashes of their prediction archives:
+Online Resource 1 (ESM_1.zip) contains everything needed to check the reported results without running any model:
 
-- DeBERTa identity controls: `c0cbb2ef397bd4e9991e7ac7fae5252c3796da921b5cff28bafac1ef4cb5f4e7`
-- RoBERTa replication: `6bfbb52911a32aaec7ec0eff90ffaae34d4d80a972e0b9ed5338cec07dec5c1d`
+- the 968 constructed premise–hypothesis rows;
+- the negation audit;
+- the per-example predictions of both models;
+- the analysis script and its output;
+- a README describing each file.
+
+The prediction archives of the runs of record are identified by SHA-256 hashes: DeBERTa `c0cbb2ef397bd4e9991e7ac7fae5252c3796da921b5cff28bafac1ef4cb5f4e7`, RoBERTa `6bfbb52911a32aaec7ec0eff90ffaae34d4d80a972e0b9ed5338cec07dec5c1d`. The full code repository, including the experiment and workflow definitions, will be made public with a permanent archive on acceptance. It is withheld during review to preserve anonymity.
 
 ---
 
