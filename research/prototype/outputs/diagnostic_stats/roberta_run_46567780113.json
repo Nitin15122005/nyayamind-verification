@@ -1,0 +1,162 @@
+{
+ "predictions": "identity_controls_predictions.jsonl",
+ "reps": 10000,
+ "seed": 20261201,
+ "n_clusters": 59,
+ "conditions": {
+  "bare_original": {
+   "n": 151,
+   "correct": 50,
+   "accuracy": 0.3311,
+   "accuracy_ci95": [
+    0.2895,
+    0.3716
+   ],
+   "entailed": 0,
+   "entailed_rate_ci95": [
+    0.0,
+    0.0
+   ],
+   "n_provisions": 59
+  },
+  "bare_hypothesis_normalized": {
+   "n": 151,
+   "correct": 142,
+   "accuracy": 0.9404,
+   "accuracy_ci95": [
+    0.902,
+    0.9737
+   ],
+   "entailed": 101,
+   "entailed_rate_ci95": [
+    0.6284,
+    0.7105
+   ],
+   "n_provisions": 59
+  },
+  "labelled_original": {
+   "n": 151,
+   "correct": 140,
+   "accuracy": 0.9272,
+   "accuracy_ci95": [
+    0.8824,
+    0.9669
+   ],
+   "entailed": 99,
+   "entailed_rate_ci95": [
+    0.6053,
+    0.7039
+   ],
+   "n_provisions": 59
+  },
+  "labelled_hypothesis_normalized": {
+   "n": 151,
+   "correct": 142,
+   "accuracy": 0.9404,
+   "accuracy_ci95": [
+    0.902,
+    0.9737
+   ],
+   "entailed": 101,
+   "entailed_rate_ci95": [
+    0.6284,
+    0.7105
+   ],
+   "n_provisions": 59
+  },
+  "wrong_same_act_number": {
+   "n": 88,
+   "correct": 0,
+   "accuracy": 0.0,
+   "accuracy_ci95": [
+    0.0,
+    0.0
+   ],
+   "entailed": 2,
+   "entailed_rate_ci95": [
+    0.0,
+    0.0714
+   ],
+   "n_provisions": 57
+  },
+  "wrong_act_provision": {
+   "n": 92,
+   "correct": 3,
+   "accuracy": 0.0326,
+   "accuracy_ci95": [
+    0.0,
+    0.075
+   ],
+   "entailed": 0,
+   "entailed_rate_ci95": [
+    0.0,
+    0.0
+   ],
+   "n_provisions": 59
+  },
+  "synthetic_impossible_type": {
+   "n": 92,
+   "correct": 2,
+   "accuracy": 0.0217,
+   "accuracy_ci95": [
+    0.0,
+    0.0674
+   ],
+   "entailed": 90,
+   "entailed_rate_ci95": [
+    0.9326,
+    1.0
+   ],
+   "n_provisions": 59
+  },
+  "identity_only": {
+   "n": 92,
+   "correct": 90,
+   "accuracy": 0.9783,
+   "accuracy_ci95": [
+    0.9444,
+    1.0
+   ],
+   "entailed": 1,
+   "entailed_rate_ci95": [
+    0.0,
+    0.0341
+   ],
+   "n_provisions": 59
+  }
+ },
+ "paired": {
+  "bare_original__vs__labelled_original": {
+   "both_correct": 50,
+   "only_first": 0,
+   "only_second": 90,
+   "neither": 11,
+   "exact_mcnemar_p": 0.0,
+   "identical_labels": 52
+  },
+  "bare_original__vs__bare_hypothesis_normalized": {
+   "both_correct": 50,
+   "only_first": 0,
+   "only_second": 92,
+   "neither": 9,
+   "exact_mcnemar_p": 0.0,
+   "identical_labels": 50
+  },
+  "bare_hypothesis_normalized__vs__labelled_original": {
+   "both_correct": 140,
+   "only_first": 2,
+   "only_second": 0,
+   "neither": 9,
+   "exact_mcnemar_p": 0.5,
+   "identical_labels": 149
+  },
+  "labelled_original__vs__labelled_hypothesis_normalized": {
+   "both_correct": 140,
+   "only_first": 0,
+   "only_second": 2,
+   "neither": 9,
+   "exact_mcnemar_p": 0.5,
+   "identical_labels": 149
+  }
+ }
+}

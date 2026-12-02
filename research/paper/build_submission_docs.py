@@ -21,6 +21,12 @@ from docx.oxml.ns import qn
 INLINE = re.compile(r"(\*\*.*?\*\*|\*.*?\*|`.*?`)")
 IMAGE = re.compile(r"!\[([^\]]*)\]\(([^)]+)\)")
 HEADING = re.compile(r"^(#{1,6})\s+(.*)$")
+# Markdown backslash escapes (e.g. \*) are swapped for private-use characters before
+# inline parsing, so they are not read as emphasis, and restored as the literal character.
+ESCAPABLE = "\\`*_{}[]()#+-.!|"
+ESCAPE = re.compile(r"\\([" + re.escape(ESCAPABLE) + r"])")
+TO_PLACEHOLDER = {ch: chr(0xE000 + i) for i, ch in enumerate(ESCAPABLE)}
+FROM_PLACEHOLDER = str.maketrans({v: k for k, v in TO_PLACEHOLDER.items()})
 
 
 def set_run_font(run, name="Times New Roman", size=10, bold=None, italic=None):
@@ -34,6 +40,7 @@ def set_run_font(run, name="Times New Roman", size=10, bold=None, italic=None):
 
 
 def add_inline(paragraph, text):
+    text = ESCAPE.sub(lambda m: TO_PLACEHOLDER[m.group(1)], text)
     pos = 0
     for match in INLINE.finditer(text):
         if match.start() > pos:
@@ -53,6 +60,8 @@ def add_inline(paragraph, text):
     if pos < len(text):
         run = paragraph.add_run(text[pos:])
         set_run_font(run)
+    for run in paragraph.runs:
+        run.text = run.text.translate(FROM_PLACEHOLDER)
 
 
 def add_page_number(paragraph):

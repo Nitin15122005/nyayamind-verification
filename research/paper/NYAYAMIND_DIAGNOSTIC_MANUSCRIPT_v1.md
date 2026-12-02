@@ -3,6 +3,8 @@ title: "Where Does Statutory Identity Enter NLI-Based Verification of Legal Clai
 status: "DRAFT v1 — 2 December 2026 — not for submission; items marked [VERIFY] or [TEAM] must be resolved first"
 ---
 
+**SUPERSEDED (2 December 2026)** by `NYAYAMIND_DIAGNOSTIC_MANUSCRIPT_v2_ANONYMISED.md` and `NYAYAMIND_TITLE_PAGE_v2.md`. Kept for reference only; do not edit or submit.
+
 # Where Does Statutory Identity Enter NLI-Based Verification of Legal Claims? A Controlled Diagnostic with Two NLI Models
 
 **Vedant Tamboli**\* · **Nitin Sharma** · **Darshan Yadav**

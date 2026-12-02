@@ -1,8 +1,8 @@
 # Project status: GOLD-01 statutory identity controls
 
-Last updated: 2026-12-01. Branch: `paper/phase3-primary-manuscript-2026-11-28`.
+Last updated: 2026-12-02. Branch: `paper/phase3-primary-manuscript-2026-11-28`.
 
-**State: design v2 frozen, pushed and scored by CI. Run of record for identity controls: 46490182381 (commit `402888d`, artifact 15411272387). The results of this run have been inspected and analysed by the research lead.** The RoBERTa replication (run 46567780113, artifact 15449545816) has been independently analysed by the research lead. Runs 46481842469 (`8adbe74`) and 46485098216 (`8cec7a9`) are earlier executions of the same v2 design, superseded and not analysed. The manuscript has not been edited.
+**State: design v2 frozen, pushed and scored by CI. Run of record for identity controls: 46490182381 (commit `402888d`, artifact 15411272387). The results of this run have been inspected and analysed by the research lead.** The RoBERTa replication (run 46567780113, artifact 15449545816) has been independently analysed by the research lead. Runs 46481842469 (`8adbe74`) and 46485098216 (`8cec7a9`) are earlier executions of the same v2 design, superseded and not analysed. The submission manuscript is now `NYAYAMIND_DIAGNOSTIC_MANUSCRIPT_v2_ANONYMISED.md` with `NYAYAMIND_TITLE_PAGE_v2.md`; earlier drafts are marked superseded.
 
 ## Earlier inference on the old design
 
@@ -134,6 +134,37 @@ The RoBERTa job scored the same 968 frozen rows with `FacebookAI/roberta-large-m
 | labelled | 420 of 420 | 0 | 3.3e-06 | `994f28d7124e9a4c03984b6a63fb25741326bc569ca7eb93f21403c3984113ac` |
 
 No row changed its top class either. The existing cluster-statistics script on the new predictions returned PASS against the saved record (statistics file SHA-256 `12827aa5b0bd3a51602e220727e2be55066f024bcb2d7976d3003ecda83a4663`). A local Windows run gave the same labels on every row. The agreement supports, but does not prove, that the saved predictions came from this revision, because they record none.
+
+## Diagnostic manuscript (2 December 2026, local commits, not pushed)
+
+| File | Status |
+|---|---|
+| `NYAYAMIND_DIAGNOSTIC_MANUSCRIPT_v2_ANONYMISED.md` | Current submission manuscript |
+| `NYAYAMIND_TITLE_PAGE_v2.md` | Current title page (authors, declarations) |
+| `NYAYAMIND_DIAGNOSTIC_MANUSCRIPT_v1.md` | Superseded; not anonymised |
+| `NYAYAMIND_PHASE3_PRIMARY_MANUSCRIPT.md` | Superseded |
+
+**Number audit.** `DIAGNOSTIC_MANUSCRIPT_v1_NUMBER_AUDIT.md` records the audit of v1 against the run-of-record predictions, by `audit_diagnostic_manuscript_numbers.py`. v2 corrects the v1 wording findings.
+
+**Statistics script.** `research/prototype/scripts/diagnostic_stats.py` (the lead's script; seed 20261201, 10,000 shared cluster resamples) was run on both run-of-record prediction files:
+
+| Input predictions (SHA-256) | Output |
+|---|---|
+| DeBERTa 46490182381, `55d1cba2a17356124a3fd489f981fa1f359b2429e64b9db7107816a0a8255e9e` | `research/prototype/outputs/diagnostic_stats/deberta_run_of_record_46490182381.json` |
+| RoBERTa 46567780113, `93f1b4c8e590f572c1a32bc4ad9fe93417a0dbafac10da6d130d540d9a2f4368` | `research/prototype/outputs/diagnostic_stats/roberta_run_46567780113.json` |
+
+Every interval, count and McNemar p in v2 matches these outputs at the reported precision, and agrees with the independent audit script.
+
+Open points on v2:
+
+- §7.3 R4 says the 0.70 threshold "accounts for" DeBERTa's lower false-entailment rate in condition 7 compared with RoBERTa. Under arg-max, DeBERTa still entails 77/92 (84%), against RoBERTa's 90/92 (98%) thresholded and 92/92 arg-max. The threshold explains DeBERTa's 63% → 84% gap, not the whole gap to RoBERTa.
+- §5.2 says one analysis script reproduces every interval and paired statistic. The §5.3 interval [0.218, 0.251] comes from `reproduce_gold01_cluster_statistics.py` (seed 20261104, 20,000 resamples). Counts such as the E/C/N tallies, medians and sensitivity results are not produced by `diagnostic_stats.py`.
+- The `diagnostic_stats.py` docstring says the 'lower' percentile rule; the code interpolates linearly.
+- Reference [VERIFY] markers were removed in v2; the reference details were not re-checked here.
+- `ESM_1.zip` in the submission artifact is the Phase 3 supplementary archive, not a package for v2.
+- The prediction archives cited by hash in v2 exist only as GitHub artifacts, which expire; a permanent deposit is still needed.
+
+**Word build.** The workflow builds `anonymous_manuscript.docx` from v2 and `title_page.docx` from the v2 title page, with superseded builds under `dist/superseded/`. Locally, the anonymised .docx contains no author names, emails, "NyayaMind", "SPIT" or GitHub URL in its text, tables, core or app properties or custom XML. Its only match is "Sharma A", a different co-author in two references (Joshi et al. 2024; Vats et al. 2023). The converter now renders Markdown backslash escapes correctly; the Phase 3 build output is unchanged.
 
 ## Cluster statistics workflow
 

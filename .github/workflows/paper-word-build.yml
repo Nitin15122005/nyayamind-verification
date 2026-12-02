@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - ".github/workflows/paper-word-build.yml"
+      - "research/paper/NYAYAMIND_DIAGNOSTIC_MANUSCRIPT_v2_ANONYMISED.md"
+      - "research/paper/NYAYAMIND_TITLE_PAGE_v2.md"
       - "research/paper/NYAYAMIND_DIAGNOSTIC_MANUSCRIPT_v1.md"
       - "research/paper/NYAYAMIND_PHASE3_PRIMARY_MANUSCRIPT.md"
       - "research/paper/NYAYAMIND_PHASE3_TITLE_PAGE.md"
@@ -17,6 +19,8 @@ on:
   push:
     branches: [main, "paper/phase3-primary-manuscript-2026-11-28"]
     paths:
+      - "research/paper/NYAYAMIND_DIAGNOSTIC_MANUSCRIPT_v2_ANONYMISED.md"
+      - "research/paper/NYAYAMIND_TITLE_PAGE_v2.md"
       - "research/paper/NYAYAMIND_DIAGNOSTIC_MANUSCRIPT_v1.md"
       - "research/paper/NYAYAMIND_PHASE3_PRIMARY_MANUSCRIPT.md"
       - "research/paper/NYAYAMIND_PHASE3_TITLE_PAGE.md"
@@ -46,17 +50,25 @@ jobs:
       - name: Install document dependencies
         run: python -m pip install --disable-pip-version-check python-docx pillow
 
-      - name: Build diagnostic manuscript draft v1 (current; not anonymised)
+      - name: Build anonymised manuscript v2 and separate title page (submission files)
+        run: |
+          python research/paper/build_submission_docs.py \
+            --manuscript research/paper/NYAYAMIND_DIAGNOSTIC_MANUSCRIPT_v2_ANONYMISED.md \
+            --title-page research/paper/NYAYAMIND_TITLE_PAGE_v2.md \
+            --output-dir dist/submission \
+            --doc-title "Where Does Statutory Identity Enter NLI-Based Verification of Legal Claims?"
+
+      - name: Build superseded diagnostic draft v1 (not anonymised; reference only)
         run: |
           python research/paper/build_submission_docs.py \
             --manuscript research/paper/NYAYAMIND_DIAGNOSTIC_MANUSCRIPT_v1.md \
-            --output-dir dist/submission/diagnostic_v1 \
+            --output-dir dist/superseded/diagnostic_v1 \
             --manuscript-output diagnostic_manuscript_v1_NOT_ANONYMISED.docx \
             --doc-title "Where Does Statutory Identity Enter NLI-Based Verification of Legal Claims?" \
             --no-title-page
 
-      - name: Build anonymous manuscript and title page (superseded Phase 3 manuscript)
-        run: python research/paper/build_submission_docs.py --output-dir dist/submission
+      - name: Build superseded Phase 3 manuscript (reference only)
+        run: python research/paper/build_submission_docs.py --output-dir dist/superseded/phase3
 
       - name: Build anonymized reproducibility archive
         run: python research/paper/build_blind_review_archive.py --output dist/submission/ESM_1.zip
@@ -69,6 +81,5 @@ jobs:
             dist/submission/anonymous_manuscript.docx
             dist/submission/title_page.docx
             dist/submission/ESM_1.zip
-            dist/submission/figures/*.png
-            dist/submission/diagnostic_v1/diagnostic_manuscript_v1_NOT_ANONYMISED.docx
+            dist/superseded/
           if-no-files-found: error
