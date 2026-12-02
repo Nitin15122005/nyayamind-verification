@@ -157,25 +157,35 @@ Every interval, count and McNemar p in v2 matches these outputs at the reported 
 
 Open points on v2:
 
-- Resolved in the lead's update of 2 December: R4 now states that the threshold lowers DeBERTa's rate from 84% to 63% and does not explain the gap to RoBERTa; §5.2 limits the script claim to Section 6; the `diagnostic_stats.py` docstring describes linear interpolation.
-- Open: Data and Code Availability says Online Resource 1 holds everything needed to check the reported results, but §5.3 (GOLD-01 re-run) cannot be checked from it. See `SUBMISSION_CHECKLIST.md`.
-- Open: the Section 4.1 instruments table has no number or caption.
-- References: 5 random entries verified against Crossref, arXiv and the ACL Anthology; capitalisation differences only. Demir and Canbaz (2026) is published at ICAIL 2026 and could cite that venue. The other 31 entries were not re-checked.
+- Resolved in the lead's updates of 2 December:
+  - R4 and §5.2 corrected.
+  - `diagnostic_stats.py` docstring fixed; the script now also computes the threshold-sensitivity results.
+  - The Online Resource 1 claim now holds and is checked by the build.
+  - Table 1 numbered.
+  - The Figure 3 text now notes the single C1 label difference.
+- Figures 1–7 are in `research/paper/figures/`. Figure 3 was drawn by `research/prototype/scripts/make_figures.py` from the pinned GOLD-01 predictions; its per-type counts match §5.3 (bare 308, labelled 408).
+  - Figures 1, 4, 5, 6 and 7 redraw pixel-identically.
+  - Figure 2 has the same content but is 31 px wider, a font-measurement difference between machines.
+- Table 5, the §6.2 confidence counts (162/180, 50/59, 150/180, 49/59) and the §6.6 statements match the regenerated statistics. The 0.70 rule reproduces all 968 run-of-record labels for both models.
+- References: 5 random entries verified. Demir and Canbaz (2026) stays cited as arXiv; the ICAIL DOI listed on its arXiv page (10.1145/3836937.3836948) returned 404 from doi.org and Crossref on 2 December 2026.
 
-**Online Resource 1.** `research/paper/build_esm_v2.py` builds `ESM_1.zip` for v2. It contains:
+**Online Resource 1.** `research/paper/build_esm_v2.py` builds `ESM_1.zip` (13 files). It contains:
 
 - the 968 constructed rows and the negation audit;
-- both models' prediction files;
-- both `diagnostic_stats.json` outputs and `diagnostic_stats.py`;
+- both models' predictions, with their `diagnostic_stats.json` outputs and `diagnostic_stats.py`;
+- the pinned GOLD-01 predictions, with `reproduce_gold01_cluster_statistics.py` and the saved result it checks;
+- `make_figures.py`;
 - a README.
+
+The pinned GOLD-01 predictions come from run 46490182682 (artifact 15411592265, zip SHA-256 `6f2ff6ff…`). They are committed under `research/prototype/outputs/gold01_pinned_runs/` and hash-gated (bare `12b9fc36…`, labelled `994f28d7…`). The build also requires the §5.3 analysis of them to report PASS.
 
 The run-of-record prediction files are committed under `research/prototype/outputs/identity_controls_runs/`, marked `-text` in `.gitattributes`. The build refuses to run unless their SHA-256 matches the run-of-record files. It also re-runs `diagnostic_stats.py` and requires the output to equal the shipped JSON.
 
-The zip is deterministic: local build SHA-256 `691fab5805709e916a2572a37e71d7d13edce10042a94d7c7e1d381c470fb49c`, identical on repeated builds. The inputs contained no absolute paths or identifiers, so nothing was removed. The build relativises paths and fails on identifiers if any appear in future. The Phase 3 archive now builds to `dist/superseded/phase3/ESM_1.zip`.
+The zip is deterministic: local build SHA-256 `b1410a808d406769ac6d6191e3a0f30e9d96c8522e7de9396ed4cf51dbc5752b`, identical on repeated builds. The inputs contained no absolute paths or identifiers, so nothing was removed. The build relativises paths and fails on identifiers if any appear in future. The Phase 3 archive now builds to `dist/superseded/phase3/ESM_1.zip`.
 
-**Submission checklist.** `SUBMISSION_CHECKLIST.md`: 8 PASS, 1 FAIL (the Online Resource 1 claim above). The publisher's guideline pages could not be read from this environment, so the rules checked are those listed by the research lead.
+**Submission checklist.** `SUBMISSION_CHECKLIST.md`: 13 of 13 PASS, covering double-blind (manuscript, figure PDFs, title page, ESM), Word format, abstract, keywords, references, declarations, AI use in Methods, ESM naming and content, and figure and table citation order and captions. The publisher's guideline pages could not be read from this environment, so the rules checked are those listed by the research lead.
 
-**Word build.** The workflow builds `anonymous_manuscript.docx` from v2 and `title_page.docx` from the v2 title page, with superseded builds under `dist/superseded/`. Locally, the anonymised .docx contains no author names, emails, "NyayaMind", "SPIT" or GitHub URL in its text, tables, core or app properties or custom XML. Its only match is "Sharma A", a different co-author in two references (Joshi et al. 2024; Vats et al. 2023). The converter now renders Markdown backslash escapes correctly; the Phase 3 build output is unchanged.
+**Word build.** The workflow builds `anonymous_manuscript.docx` from v2, with the 7 figures embedded at full text width and their captions below; `title_page.docx`; `Fig1.pdf`–`Fig7.pdf`; and `ESM_1.zip`. Superseded builds go under `dist/superseded/`. Locally, the anonymised .docx contains no author names, emails, "NyayaMind", "SPIT" or GitHub URL in its text, tables, core or app properties or custom XML. Its only match is "Sharma A", a different co-author in two references (Joshi et al. 2024; Vats et al. 2023). The converter now renders Markdown backslash escapes correctly; the Phase 3 build output is unchanged.
 
 ## Cluster statistics workflow
 

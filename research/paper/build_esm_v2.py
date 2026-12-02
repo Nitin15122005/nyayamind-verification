@@ -45,10 +45,20 @@ MODELS = {
         "stats": PROTO / "outputs/diagnostic_stats/roberta_run_46567780113.json",
     },
 }
+# Pinned GOLD-01 re-run (run 46490182682, artifact 15411592265). Hashes are the per-file
+# SHA-256 values that run published in its annotations.
+GOLD01_DIR = PROTO / "outputs/gold01_pinned_runs/run_46490182682"
+GOLD01 = {
+    "gold01_pinned_bare_results.jsonl": "12b9fc3685a28bcd1d386278c00257912b0b1effa54a28edd888166d75975ef2",
+    "gold01_pinned_labeled_results.jsonl": "994f28d7124e9a4c03984b6a63fb25741326bc569ca7eb93f21403c3984113ac",
+}
 STATIC = {
     "constructed_rows.csv": PROTO / "outputs/identity_controls_construction.csv",
     "negation_audit.csv": ROOT / "research/paper/negation_audit.csv",
     "diagnostic_stats.py": PROTO / "scripts/diagnostic_stats.py",
+    "make_figures.py": PROTO / "scripts/make_figures.py",
+    "gold01/reproduce_gold01_cluster_statistics.py": PROTO / "evaluation/scripts/reproduce_gold01_cluster_statistics.py",
+    "gold01/gold01_clustered_analysis.json": PROTO / "outputs/gold01_clustered_analysis.json",
 }
 
 # Absolute paths (CI runner, Windows or POSIX home directories) up to the repository root.
@@ -92,7 +102,7 @@ def readme(files: dict[str, bytes]) -> str:
 
 Supplementary material for: **{TITLE}**
 
-This archive contains the inputs, predictions and analysis needed to check the results of the identity-control experiment (Sections 4 and 6) without running a model. It does not contain the GOLD-01 re-run reported in Section 5.3.
+This archive contains the inputs, predictions and analysis needed to check the results in Sections 5.3 and 6, and to redraw the figures, without running a model.
 Labels are constructed by rule, not annotated by experts.
 
 ## Files
@@ -105,7 +115,10 @@ Labels are constructed by rule, not annotated by experts.
 - `negation_audit.csv`: the negation audit. Rows with `decision` = `flag` are excluded in the sensitivity analysis; `not_flag` rows were reviewed and kept.
 - `<model>/identity_controls_predictions.jsonl`: one JSON object per row: inputs, expected label, predicted label, confidence and raw class probabilities.
 - `<model>/diagnostic_stats.json`: output of `diagnostic_stats.py` for that model.
-- `diagnostic_stats.py`: computes every interval and paired statistic reported in Section 6.
+- `diagnostic_stats.py`: computes every interval, paired statistic and threshold result reported in Section 6.
+- `gold01/gold01_pinned_bare_results.jsonl`, `gold01/gold01_pinned_labeled_results.jsonl`: the pinned GOLD-01 re-run (420 items, bare and labelled premise) behind Section 5.3 and Figure 3. Each row records the model and tokenizer revisions, library versions and input hashes.
+- `gold01/reproduce_gold01_cluster_statistics.py` and `gold01/gold01_clustered_analysis.json`: the provision-cluster analysis of Section 5.3, and the saved result it checks against.
+- `make_figures.py`: redraws Figures 1–7.
 
 Models:
 
@@ -125,6 +138,20 @@ python ../diagnostic_stats.py identity_controls_predictions.jsonl > check.json
 ```
 
 Each `check.json` should be identical to the `diagnostic_stats.json` beside it (seed 20261201, 10,000 cluster resamples). On Windows, the redirected output has CRLF line endings; compare the files ignoring line endings.
+
+Section 5.3 (also Python 3.8 or later, no third-party packages; ends with `"checks_against_saved_record": "PASS"`):
+
+```
+cd gold01
+python reproduce_gold01_cluster_statistics.py --bare gold01_pinned_bare_results.jsonl --labeled gold01_pinned_labeled_results.jsonl --reference gold01_clustered_analysis.json
+```
+
+Figures (requires matplotlib; the figures were drawn with matplotlib 3.11.2), from the archive's root folder:
+
+```
+mkdir figures
+python make_figures.py deberta-v3-base/identity_controls_predictions.jsonl roberta-large/identity_controls_predictions.jsonl deberta-v3-base/diagnostic_stats.json roberta-large/diagnostic_stats.json figures gold01/gold01_pinned_bare_results.jsonl gold01/gold01_pinned_labeled_results.jsonl
+```
 """
 
 
@@ -143,6 +170,11 @@ def main() -> int:
             raise SystemExit(f"{spec['predictions']}: SHA-256 {sha256(raw)} is not the run-of-record {spec['sha256']}")
         files[f"{folder}/identity_controls_predictions.jsonl"] = relativise(folder, raw.decode("utf-8"), log).encode("utf-8")
         files[f"{folder}/diagnostic_stats.json"] = relativise(folder, text(spec["stats"]), log).encode("utf-8")
+    for name, expected in GOLD01.items():
+        raw = (GOLD01_DIR / name).read_bytes().replace(b"\r\n", b"\n")
+        if sha256(raw) != expected:
+            raise SystemExit(f"{GOLD01_DIR / name}: SHA-256 {sha256(raw)} is not the run-of-record {expected}")
+        files[f"gold01/{name}"] = relativise(name, raw.decode("utf-8"), log).encode("utf-8")
 
     # The shipped statistics must be what the shipped script produces from the shipped predictions.
     with tempfile.TemporaryDirectory() as tmp:
@@ -158,6 +190,20 @@ def main() -> int:
             if result.stdout.replace(b"\r\n", b"\n") != files[f"{folder}/diagnostic_stats.json"]:
                 raise SystemExit(f"{folder}: diagnostic_stats.py output differs from the shipped JSON")
             print(f"{folder}: diagnostic_stats.py output reproduces the shipped JSON")
+        # Section 5.3: the cluster analysis of the shipped GOLD-01 predictions must match the saved record.
+        gold = tmp / "gold01"
+        gold.mkdir()
+        for name, data in files.items():
+            if name.startswith("gold01/"):
+                (gold / name.split("/", 1)[1]).write_bytes(data)
+        result = subprocess.run(
+            [sys.executable, "-I", "reproduce_gold01_cluster_statistics.py", "--bare", "gold01_pinned_bare_results.jsonl",
+             "--labeled", "gold01_pinned_labeled_results.jsonl", "--reference", "gold01_clustered_analysis.json"],
+            cwd=gold, capture_output=True)
+        if result.returncode != 0 or b'"checks_against_saved_record": "PASS"' not in result.stdout:
+            raise SystemExit("gold01: cluster statistics do not reproduce the saved record:\n"
+                             + result.stdout.decode()[-600:] + result.stderr.decode()[-600:])
+        print("gold01: cluster statistics on the shipped predictions reproduce the saved record (PASS)")
 
     files["README.md"] = readme(files).encode("utf-8")
 

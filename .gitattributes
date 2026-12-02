@@ -4,3 +4,4 @@ research/prototype/outputs/identity_controls_runs/** -text
 *.png binary
 *.pdf binary
 *.zip binary
+research/prototype/outputs/gold01_pinned_runs/** -text
