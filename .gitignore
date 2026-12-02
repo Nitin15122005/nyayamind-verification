@@ -35,3 +35,6 @@ scratchpad/
 # Node/Vite dependencies and builds
 node_modules/
 dist/
+
+# Untracked duplicate of the superseded v1 draft.
+research/paper/MANUSCRIPT_DRAFT_v1.md

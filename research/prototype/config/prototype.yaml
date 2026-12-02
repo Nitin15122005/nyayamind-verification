@@ -45,8 +45,11 @@ usable_evidence_verdicts:
 # merges canonical_statutes_v1.jsonl + evidence_audit_v1.jsonl on top of the
 # base v0 corpus (src/data_loader.py, load_usable_evidence's
 # extra_canonical_path/extra_audit_path). Expands the usable evidence pool
-# from 59 to 136 records (78 new VERIFIED_EXACT + the 59 v0 records, with 3
-# v0 corrections applied) — see research/data/evidence/README_v1.md for the
+# from 59 to 136 unique keys. After the v1 audit downgrade, the 78 usable v1
+# rows comprise 3 corrections and 75 genuinely new usable citation keys. One
+# correction replaces an already-usable v0 key; two restore previously unusable
+# keys. Thus the merged set is 59 - 1 + 3 + 75 = 136 (keyed merge, not raw addition)
+# — see research/data/evidence/README_v1.md for the
 # full build methodology and outputs/evidence_v1_independent_audit.md for
 # the 2026-08-27 independent audit (50% of v1's 82 records directly
 # re-fetched and content-verified, vs. the original build's 10%; 2 genuine

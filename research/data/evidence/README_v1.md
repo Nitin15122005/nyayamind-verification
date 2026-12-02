@@ -24,10 +24,14 @@ flagged.
 | Audit verdict: `VERIFIED_EXACT` (usable by default `usable_evidence_verdicts`) | 79 |
 | Audit verdict: `SOURCE_ONLY` (NOT usable by default — same policy as v0) | 3 |
 
-**Net effect on the usable evidence pool when `use_evidence_v1: true`: 59 → 137
-records** (59 v0 usable, minus 1 replaced-in-place by its v1 correction, plus 3 v1
-corrections, plus 76 newly-usable v1 records = 137; verified directly by loading both
-configurations and counting — see `outputs/research_completion_report.md`).
+**Initial build-time net effect before the independent audit addendum: 59 → 137 records.**
+That historical count was based on 3 usable v1 corrections and 76 newly usable v1 records.
+The 2026-08-27 independent audit subsequently downgraded the Income Tax Act §2 record from
+`VERIFIED_EXACT` to `SOURCE_ONLY`, reducing the merged usable pool to **136**. After that
+downgrade, the exact key-level reconciliation is: 59 v0 usable keys, minus 1 already-usable
+key replaced in place, plus 3 corrected keys (2 of which were previously unusable), plus 75
+newly usable citation keys = **136**. The loader's merge is by `dataset_citation_key`, not by
+raw line count; see the independent audit addendum below.
 
 ## Target selection (no outcome leakage)
 
