@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import shutil
 from pathlib import Path
 
 from docx import Document
@@ -328,12 +329,18 @@ def strip_front_matter(lines):
     return lines
 
 
-def build_docx(markdown_path: Path, output_path: Path, *, title_page=False, doc_title=DEFAULT_DOC_TITLE):
+def build_docx(markdown_path: Path, output_path: Path, *, title_page=False, doc_title=DEFAULT_DOC_TITLE,
+               full_width_figures=False):
+    """Build one .docx. Returns [(alt text, source image path)] for every embedded figure."""
     text = markdown_path.read_text(encoding="utf-8")
     lines = strip_front_matter(text.splitlines())
     title = "Submission title page" if title_page else doc_title
     doc = Document()
     configure_document(doc, title)
+    section = doc.sections[0]
+    figure_width = (section.page_width - section.left_margin - section.right_margin
+                    if full_width_figures else Inches(6.3))
+    figures = []
     i = 0
     in_references = False
     while i < len(lines):
@@ -366,12 +373,13 @@ def build_docx(markdown_path: Path, output_path: Path, *, title_page=False, doc_
             image_path = (markdown_path.parent / relpath).resolve()
             if not image_path.is_file():
                 raise FileNotFoundError(f"Figure not found: {image_path}")
+            figures.append((alt, image_path))
             image_path = sanitize_figure(image_path, output_path.parent / "figures")
             p = doc.add_paragraph()
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             p.paragraph_format.keep_with_next = True
             run = p.add_run()
-            picture = run.add_picture(str(image_path), width=Inches(6.3))
+            picture = run.add_picture(str(image_path), width=figure_width)
             picture._inline.docPr.set("descr", alt)
             i += 1
             continue
@@ -414,12 +422,13 @@ def build_docx(markdown_path: Path, output_path: Path, *, title_page=False, doc_
             i += 1
         paragraph_text = " ".join(parts)
         p = doc.add_paragraph()
-        if paragraph_text.startswith("**Fig. ") or paragraph_text.startswith("**Table "):
+        if paragraph_text.startswith(("**Fig. ", "**Figure ", "**Table ")):
             p.style = doc.styles["Caption"]
             p.paragraph_format.keep_with_next = False
         add_inline(p, paragraph_text)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     doc.save(output_path)
+    return figures
 
 
 def main():
@@ -433,9 +442,25 @@ def main():
                         help="Title stored in the .docx metadata")
     parser.add_argument("--no-title-page", action="store_true",
                         help="Skip the title page (for drafts that have none)")
+    parser.add_argument("--full-width-figures", action="store_true",
+                        help="Embed figures at the full text width instead of 6.3 inches")
+    parser.add_argument("--figure-pdfs", action="store_true",
+                        help="Copy the PDF beside each embedded 'Figure N' image to <output-dir>/FigN.pdf")
     args = parser.parse_args()
-    build_docx(args.manuscript, args.output_dir / args.manuscript_output, doc_title=args.doc_title)
-    print(f"Built {args.output_dir / args.manuscript_output}")
+    figures = build_docx(args.manuscript, args.output_dir / args.manuscript_output, doc_title=args.doc_title,
+                         full_width_figures=args.full_width_figures)
+    print(f"Built {args.output_dir / args.manuscript_output} ({len(figures)} figures)")
+    if args.figure_pdfs:
+        for alt, image in figures:
+            number = re.fullmatch(r"Figure (\d+)", alt)
+            if not number:
+                raise ValueError(f"Figure alt text must be 'Figure N', got {alt!r}")
+            pdf = image.with_suffix(".pdf")
+            if not pdf.is_file():
+                raise FileNotFoundError(f"No PDF beside {image}")
+            target = args.output_dir / f"Fig{number.group(1)}.pdf"
+            shutil.copyfile(pdf, target)
+            print(f"Copied {target.name}")
     if not args.no_title_page:
         build_docx(args.title_page, args.output_dir / "title_page.docx", title_page=True)
         print(f"Built {args.output_dir / 'title_page.docx'}")

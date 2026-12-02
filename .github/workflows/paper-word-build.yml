@@ -6,6 +6,9 @@ on:
       - ".github/workflows/paper-word-build.yml"
       - "research/paper/NYAYAMIND_DIAGNOSTIC_MANUSCRIPT_v2_ANONYMISED.md"
       - "research/paper/NYAYAMIND_TITLE_PAGE_v2.md"
+      - "research/paper/figures/**"
+      - "research/prototype/scripts/make_figures.py"
+      - "research/prototype/outputs/gold01_pinned_runs/**"
       - "research/paper/build_esm_v2.py"
       - "research/paper/negation_audit.csv"
       - "research/prototype/scripts/diagnostic_stats.py"
@@ -27,6 +30,9 @@ on:
     paths:
       - "research/paper/NYAYAMIND_DIAGNOSTIC_MANUSCRIPT_v2_ANONYMISED.md"
       - "research/paper/NYAYAMIND_TITLE_PAGE_v2.md"
+      - "research/paper/figures/**"
+      - "research/prototype/scripts/make_figures.py"
+      - "research/prototype/outputs/gold01_pinned_runs/**"
       - "research/paper/build_esm_v2.py"
       - "research/paper/negation_audit.csv"
       - "research/prototype/scripts/diagnostic_stats.py"
@@ -68,7 +74,9 @@ jobs:
             --manuscript research/paper/NYAYAMIND_DIAGNOSTIC_MANUSCRIPT_v2_ANONYMISED.md \
             --title-page research/paper/NYAYAMIND_TITLE_PAGE_v2.md \
             --output-dir dist/submission \
-            --doc-title "Where Does Statutory Identity Enter NLI-Based Verification of Legal Claims?"
+            --doc-title "Where Does Statutory Identity Enter NLI-Based Verification of Legal Claims?" \
+            --full-width-figures \
+            --figure-pdfs
 
       - name: Build superseded diagnostic draft v1 (not anonymised; reference only)
         run: |
@@ -96,5 +104,6 @@ jobs:
             dist/submission/anonymous_manuscript.docx
             dist/submission/title_page.docx
             dist/submission/ESM_1.zip
+            dist/submission/Fig*.pdf
             dist/superseded/
           if-no-files-found: error

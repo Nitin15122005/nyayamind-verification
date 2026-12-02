@@ -15,6 +15,27 @@ def pct(vals, q):
     lo, hi = math.floor(k), math.ceil(k)
     return s[lo] + (s[hi] - s[lo]) * (k - lo)
 
+
+TOP = {'entailment': 'ENTAILED', 'contradiction': 'CONTRADICTED', 'neutral': 'NOT_ENOUGH_INFORMATION'}
+
+def relabel(r, th):
+    """Re-apply the decision rule at threshold th (None = arg-max) from saved raw_scores."""
+    top = max(r['raw_scores'], key=r['raw_scores'].get)
+    lab = TOP[top]
+    return 'NOT_ENOUGH_INFORMATION' if th is not None and r['raw_scores'][top] < th else lab
+
+def threshold_sensitivity(by, thresholds=(None, 0.5, 0.7, 0.9)):
+    res = {}
+    for th in thresholds:
+        key = 'argmax' if th is None else f'{th:.2f}'; res[key] = {}
+        for c in COND:
+            cnt = collections.Counter(); cor = 0
+            for r in by[c]:
+                p = relabel(r, th); cnt[p] += 1; cor += p == r['expected_label']
+            res[key][c] = {'correct': cor, 'n': len(by[c]), 'ENTAILED': cnt['ENTAILED'],
+                           'CONTRADICTED': cnt['CONTRADICTED'], 'NOT_ENOUGH_INFORMATION': cnt['NOT_ENOUGH_INFORMATION']}
+    return res
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('pred'); ap.add_argument('--reps', type=int, default=10000)
     ap.add_argument('--seed', type=int, default=20261201); a = ap.parse_args()
@@ -49,6 +70,7 @@ def main():
         pairs[f'{x}__vs__{y}'] = {'both_correct': t[(True,True)], 'only_first': b, 'only_second': cc,
                                   'neither': t[(False,False)], 'exact_mcnemar_p': round(p,4), 'identical_labels': same_label}
     out['paired'] = pairs
+    out['threshold_sensitivity'] = threshold_sensitivity(by)
     print(json.dumps(out, indent=1))
 
 if __name__ == '__main__': main()
