@@ -6,7 +6,7 @@
 
 ## Abstract
 
-Natural language inference (NLI) models are increasingly used to check whether claims in AI-generated legal text are supported by the provisions they cite. We ask where a provision's identity enters this check. We built 151 citation-bearing claims from 59 provisions of Indian statutes and paired them across eight conditions, giving 968 premise–hypothesis pairs. These were evaluated with two off-the-shelf NLI cross-encoders, DeBERTa-v3-base and RoBERTa-large, each pinned to a fixed checkpoint revision. Prefixing the evidence with its provision identity raised DeBERTa's accuracy from 48/151 to 147/151. Removing the citation from the claim instead gave the same outcome on every item. For RoBERTa, the labelled premise was slightly worse than citation removal (140/151 vs 142/151). When the evidence was labelled with a different provision, the models blocked entailment in 176/180 and 178/180 pairs. However, they labelled 171/180 and 175/180 of these pairs as contradictions rather than as insufficient evidence. Changing only the provision type (Section versus Article) was largely ignored: 58/92 and 90/92 such pairs were labelled as entailed. Identity metadata alone rarely produced entailment (0/92 and 1/92). Statutory identity therefore acted through surface alignment between claim and evidence rather than as a checked attribute. We recommend checking provision identity deterministically before NLI and keeping identity mismatches out of contradiction-triggered correction. Labels are constructed, not expert-annotated.
+Natural language inference (NLI) models are increasingly used to check whether claims in AI-generated legal text are supported by the provisions they cite. We ask where a provision's identity enters this check. We built 151 citation-bearing claims from 59 provisions of Indian statutes and paired them across eight conditions, giving 968 premise–hypothesis pairs. These were evaluated with two off-the-shelf NLI cross-encoders, DeBERTa-v3-base and RoBERTa-large, each pinned to a fixed checkpoint revision. Prefixing the evidence with its provision identity raised DeBERTa's accuracy from 48/151 to 147/151. Removing the citation from the claim instead gave the same outcome on every item. For RoBERTa, the labelled premise was slightly worse than citation removal (140/151 vs 142/151). When the evidence was labelled with a different provision, the models blocked entailment in 176/180 and 178/180 pairs. However, they labelled 171/180 and 175/180 of these pairs as contradictions rather than as insufficient evidence. Changing only the provision type (Section versus Article) was largely ignored: 58/92 and 90/92 such pairs were labelled as entailed. Identity metadata alone rarely produced entailment (0/92 and 1/92). These patterns held at every decision threshold we tested. Statutory identity therefore acted through surface alignment between claim and evidence rather than as a checked attribute. We recommend checking provision identity deterministically before NLI and keeping identity mismatches out of contradiction-triggered correction. Labels are constructed, not expert-annotated.
 
 **Keywords:** legal NLP · natural language inference · claim verification · citation verification · statutory provisions · hallucination
 
@@ -34,7 +34,7 @@ Our contributions are:
 - **(C1)** A paired decomposition, on two NLI models, showing that the labelled-premise gain is reproduced in full by removing the citation from the hypothesis. The original 0.733 → 0.971 result is therefore an identity-alignment effect, not added verification ability.
 - **(C2)** Wrong-provision controls showing that both models detect a mismatched provision number or Act but label it as a contradiction rather than as insufficient evidence. This is consistent with known reference-determinacy failures of NLI models (Chen et al. 2025), and it has a specific consequence for pipelines that route contradictions to automatic correction.
 - **(C3)** A synthetic stress test showing that a change of provision type alone is largely ignored.
-- **(C4)** An identity-only control showing that identity metadata alone does not act as a shortcut to entailment.
+- **(C4)** An identity-only control showing that identity metadata alone does not act as a shortcut to entailment. All four results hold across decision thresholds from arg-max to 0.90.
 - **(C5)** Design recommendations for statutory claim verification, and a reproducibility package containing pinned model revisions, per-example predictions, the analysis script and artifact hashes.
 
 The labels in our benchmark are constructed deterministically from statute text. They are not lawyer-annotated, and none of our results speak to the legal correctness of any generated summary.
@@ -79,7 +79,11 @@ Three pipeline rules matter for this paper:
 2. CONTRADICTED claims that contain a negation marker are excluded, a safeguard against known NLI negation errors. Only the first eligible claim in a summary is corrected.
 3. The corrector is instructed to rewrite only the flagged sentence so that it agrees with the statute text, and to preserve the sentence's citation identity while changing "only the unsupported or contradicted legal fact".
 
-This paper evaluates only the verification step. We make no claims about the effectiveness or safety of the correction step.
+This paper evaluates only the verification step (Figure 1). We make no claims about the effectiveness or safety of the correction step.
+
+![Figure 1](figures/Fig1_architecture.png)
+
+**Figure 1.** The verify-and-correct prototype and the step studied in this paper. Evidence is looked up by the claim's citation; the NLI verifier's verdict decides whether a claim is left unchanged or sent to the corrector, which keeps the citation and rewrites the claim's content. The dashed path shows the alternative, content-based retrieval, used by other systems: there, evidence is labelled with its own identity, which can differ from the claim's citation (conditions 5–6).
 
 Because evidence lookup is keyed on the citation, the identity in a labelled premise always agrees with the claim's citation in the prototype's exact-match path. The wrong-label situation studied in Section 4.2 arises instead in pipelines that retrieve evidence by content (for example, dense or lexical retrieval over statute text) and then label the evidence with its own identity. In the prototype it can arise only through the fuzzy Act-name fallback. We return to this in Section 7.
 
@@ -91,7 +95,9 @@ Much of the stored text for the Indian Penal Code, the Code of Criminal Procedur
 
 ### 4.1 Source benchmark (GOLD-01)
 
-GOLD-01 contains 420 premise–hypothesis items constructed from 59 statutory provisions drawn from ten instruments:
+GOLD-01 contains 420 premise–hypothesis items constructed from 59 statutory provisions drawn from ten instruments (Table 1).
+
+**Table 1.** Statutory provisions in GOLD-01, by instrument.
 
 | Instrument | Provisions |
 |---|---|
@@ -120,9 +126,9 @@ Together these give 151 attributed source items. Each has an unattributed twin i
 
 ### 4.2 Eight paired conditions
 
-Table 1 lists the conditions. Conditions 1–4 apply to all 151 items and keep the original label. Conditions 5–8 apply only to the 92 items expected to be ENTAILED. Their expected label is NEI, because the evidence, as labelled, concerns a different provision (or is not evidence at all) and so cannot establish the claim. We do not label these items CONTRADICTED, because the statutory text does not contradict the claim.
+Table 2 lists the conditions, and Figure 2 shows their structure. Conditions 1–4 apply to all 151 items and keep the original label. Conditions 5–8 apply only to the 92 items expected to be ENTAILED. Their expected label is NEI, because the evidence, as labelled, concerns a different provision (or is not evidence at all) and so cannot establish the claim. We do not label these items CONTRADICTED, because the statutory text does not contradict the claim.
 
-**Table 1.** Experimental conditions. The example uses Article 12 of the Constitution of India; text is truncated.
+**Table 2.** Experimental conditions. The example uses Article 12 of the Constitution of India; text is truncated.
 
 | # | Condition | Premise | Hypothesis | n | Expected |
 |---|---|---|---|---|---|
@@ -137,6 +143,10 @@ Table 1 lists the conditions. Conditions 1–4 apply to all 151 items and keep t
 | | **Total** | | | **968** | |
 
 The substitute identities in conditions 5 and 6 are real provisions from the 59-provision pool. They are chosen by a seeded SHA-256 draw (seed 42), so they are stable across Python versions. Four condition-5 items were omitted because their Act (the Arms Act and the Negotiable Instruments Act) has only one provision in the pool, giving 88 rather than 92. Condition 7 keeps the Act and number and swaps the type word, producing identities that do not exist, such as a "Section" of the Constitution. We therefore treat it as a synthetic stress test.
+
+![Figure 2](figures/Fig2_design.png)
+
+**Figure 2.** Design of the eight conditions. (a) Conditions 1–4 cross premise framing (bare or labelled with the provision identity) with hypothesis form (citation kept or removed), so the identity appears in the hypothesis only, in neither, in both, or in the premise only. (b) Conditions 5–8 keep the citation-bearing hypothesis and corrupt or isolate the identity in the premise. Example text from Article 12 of the Constitution of India, truncated.
 
 ### 4.3 Construction checks
 
@@ -180,11 +190,17 @@ For each condition we report:
 
 For conditions 1–4 we also report paired transitions between conditions on the same item, both in correctness and in predicted label.
 
-Items derived from the same provision are not independent. We therefore compute 95% confidence intervals by cluster bootstrap over provisions: 59 clusters, 10,000 resamples, seed 20261201, percentile intervals. The same resampled cluster sets are used for every condition, so conditions with identical per-item outcomes receive identical intervals. For paired correctness differences we report the exact McNemar test. Where a comparison is fixed by the construction, we report counts rather than significance tests. One analysis script, included in Online Resource 1, reproduces every interval and paired statistic in Section 6 from the per-example prediction files. The interval in Section 5.3 comes from the original GOLD-01 cluster-statistics script, which uses its own seed and number of resamples.
+Items derived from the same provision are not independent. We therefore compute 95% confidence intervals by cluster bootstrap over provisions: 59 clusters, 10,000 resamples, seed 20261201, percentile intervals. The same resampled cluster sets are used for every condition, so conditions with identical per-item outcomes receive identical intervals. For paired correctness differences we report the exact McNemar test. To check that the findings do not depend on the 0.70 decision threshold, we re-apply the decision rule to the saved class probabilities at the arg-max rule and at thresholds of 0.50, 0.70 and 0.90. No new inference is needed for this. Where a comparison is fixed by the construction, we report counts rather than significance tests. One analysis script, included in Online Resource 1, reproduces every interval and paired statistic in Section 6 from the per-example prediction files. The interval in Section 5.3 comes from the original GOLD-01 cluster-statistics script, which uses its own seed and number of resamples.
 
 ### 5.3 Reproducing the original result
 
 Before running the controls, we re-ran the full GOLD-01 bare-versus-labelled evaluation with the pinned DeBERTa revision: 420 items under two framings, 840 predictions. All 840 previously saved predictions were reproduced with no label changes, and the largest probability difference was 6.4 × 10⁻⁶. A provision-level cluster analysis of these predictions gave an accuracy difference of 0.234 between framings, with 95% CI [0.218, 0.251].
+
+Figure 3 shows where that difference came from. Of the 100 items fixed by the labelled premise, 59 + 33 = 92 are the verbatim and paraphrased entailment items whose hypotheses carry a citation (E2, E4). These went from 0 correct to all correct. Seven more are attributed contradiction items (C2: 48 → 55 of 59), and one is an other-provision item (N1: 54 → 55 of 59). On the unattributed twins of the attributed items (E1, E3, C1), the two framings give identical results. The gain is therefore confined to items in which the hypothesis names a provision that the bare premise does not. Section 6 tests what that implies.
+
+![Figure 3](figures/Fig3_gold01_by_item_type.png)
+
+**Figure 3.** The original GOLD-01 result by item type (DeBERTa, pinned revision; 420 items). Each pair of bars gives accuracy with the bare and the labelled premise; labels give correct/n. Shaded rows are the attributed types, whose hypotheses carry a citation. The overall gain, from 308 to 408 correct, comes almost entirely from E2 and E4.
 
 ### 5.4 Use of generative AI
 
@@ -202,9 +218,15 @@ All experiments were run with the code and configurations described above, and e
 
 ## 6 Results
 
+Figure 4 summarises the predicted labels for every condition and both models. Tables 3 and 4 give the exact counts.
+
+![Figure 4](figures/Fig4_predicted_labels.png)
+
+**Figure 4.** Predicted labels by condition for DeBERTa-v3-base (left) and RoBERTa-large (right), at the 0.70 decision threshold. Each bar shows the share of pairs given each label; numbers inside segments are counts (segments under 8% are unlabelled). The dashed line separates conditions 1–4, whose items are expected ENTAILED (92) or CONTRADICTED (59), from conditions 5–8, where every item is expected NEI.
+
 ### 6.1 The labelled-premise gain equals citation removal
 
-**Table 2.** Conditions 1–4 (n = 151; 92 expected ENTAILED, 59 expected CONTRADICTED). Accuracy = correct/151, with the provision-cluster bootstrap 95% CI. FE = false ENTAILED on expected-CONTRADICTED items.
+**Table 3.** Conditions 1–4 (n = 151; 92 expected ENTAILED, 59 expected CONTRADICTED). Accuracy = correct/151, with the provision-cluster bootstrap 95% CI. FE = false ENTAILED on expected-CONTRADICTED items.
 
 | Condition | DeBERTa correct | DeBERTa acc. [95% CI] | DeBERTa FE | RoBERTa correct | RoBERTa acc. [95% CI] | RoBERTa FE |
 |---|---|---|---|---|---|---|
@@ -212,6 +234,12 @@ All experiments were run with the code and configurations described above, and e
 | 2 bare / citation removed | 147 | 0.974 [0.947, 0.994] | 2 | 142 | 0.940 [0.902, 0.974] | 9 |
 | 3 labelled / original | 147 | 0.974 [0.947, 0.994] | 4 | 140 | 0.927 [0.882, 0.967] | 9 |
 | 4 labelled / citation removed | 147 | 0.974 [0.947, 0.994] | 1 | 142 | 0.940 [0.902, 0.974] | 9 |
+
+Figure 5 shows the same comparison with its uncertainty.
+
+![Figure 5](figures/Fig5_accuracy_conditions1to4.png)
+
+**Figure 5.** Accuracy in conditions 1–4 for both models, with provision-cluster bootstrap 95% confidence intervals (vertical bars; some are hidden behind the marker). Labels give correct/151. Labelling the premise (3) and removing the citation from the hypothesis (2) give the same accuracy for DeBERTa; for RoBERTa, labelling is two items worse.
 
 With a bare premise and the original citation-bearing hypothesis (condition 1), neither model labelled any of the 92 expected-ENTAILED items as entailed; all 92 were labelled NEI. Labelling the premise (condition 3) fixed:
 
@@ -232,7 +260,7 @@ Labelling the premise therefore added nothing that removing the citation did not
 
 ### 6.2 Wrong provisions are detected, but called contradictions
 
-**Table 3.** Conditions 5–8: predicted labels (E = ENTAILED, C = CONTRADICTED, N = NEI). The expected label is NEI throughout.
+**Table 4.** Conditions 5–8: predicted labels (E = ENTAILED, C = CONTRADICTED, N = NEI). The expected label is NEI throughout.
 
 | Condition | n | DeBERTa E / C / N | RoBERTa E / C / N |
 |---|---|---|---|
@@ -252,6 +280,12 @@ However, the models almost never gave the principled label, NEI:
 - **RoBERTa:** 86 + 89 = 175 of 180 pairs were labelled CONTRADICTED.
 
 For condition 5, the provision-cluster 95% interval for the ENTAILED rate is [0, 0.071] for both models.
+
+These false contradictions are as confident as genuine ones (Figure 6). For DeBERTa, 162 of the 180 wrong-provision pairs (90%) received a contradiction probability of at least 0.90, against 50 of the 59 genuine contradictions in condition 3 (85%). For RoBERTa the figures are 150/180 (83%) and 49/59 (83%). A confidence threshold therefore cannot separate an identity mismatch from a real contradiction.
+
+![Figure 6](figures/Fig6_contradiction_confidence.png)
+
+**Figure 6.** Probability of contradiction for wrong-provision pairs (conditions 5 and 6, n = 180) and for genuine contradictions (expected-CONTRADICTED items in condition 3, n = 59). Each point is one pair; vertical jitter only. Dashed lines mark the 0.70 and 0.90 thresholds.
 
 Both models made the same two condition-5 errors. Section 304 of the Indian Penal Code, labelled as Section 304B, was entailed for both its verbatim and its paraphrased item. The two numbers differ only by a letter suffix, and the two provisions are closely related in subject.
 
@@ -279,6 +313,32 @@ Excluding the 11 negation-flagged items per condition (Section 4.4) changed cond
 
 Part of the safety-relevant error in the original benchmark was therefore caused by malformed test items. The remaining RoBERTa errors are consistent with known weaknesses of NLI models under negation (Hossain et al. 2020). Conditions 5–8 contain no negated items and are unaffected.
 
+### 6.6 Sensitivity to the decision threshold
+
+Table 5 and Figure 7 repeat the key comparisons at four decision rules. Every finding holds at every threshold:
+
+- **Labelling never beats citation removal.** Condition 3 is equal to or below condition 2 at all thresholds. At 0.90, DeBERTa gives 142 vs 144 and RoBERTa 138 vs 140.
+- **Wrong provisions stay contradictions.** In conditions 5–6 (180 pairs), CONTRADICTED remains the majority label even at 0.90: DeBERTa 162/180 and RoBERTa 150/180. ENTAILED never exceeds 4/180.
+- **Provision type is ignored at every threshold.** In condition 7, RoBERTa entails at least 89/92 pairs at every threshold. DeBERTa's rate falls as the threshold rises (77 → 74 → 58 → 39 of 92), but even at 0.90, 39/92 (42%) of these impossible identities are entailed.
+- **The identity-only result depends slightly on the threshold.** Under the arg-max rule, identity-only premises produce 2/92 (DeBERTa) and 3/92 (RoBERTa) entailments. The 0.70 threshold removes two of RoBERTa's three and both of DeBERTa's.
+
+**Table 5.** Key results under four decision rules (computed from the saved class probabilities). C2 and C3 are the correct counts out of 151 in conditions 2 and 3. "Wrong id." gives the counts over conditions 5 + 6 (88 + 92 = 180 pairs).
+
+| Model | Rule | C2 correct | C3 correct | Wrong id. CONTRADICTED / 180 | Wrong id. ENTAILED / 180 | C7 ENTAILED / 92 | C8 ENTAILED / 92 |
+|---|---|---|---|---|---|---|---|
+| DeBERTa | arg-max | 147 | 147 | 86 + 87 = 173 | 2 + 2 = 4 | 77 | 2 |
+| DeBERTa | 0.50 | 147 | 147 | 86 + 87 = 173 | 2 + 2 = 4 | 74 | 2 |
+| DeBERTa | 0.70 | 147 | 147 | 86 + 85 = 171 | 2 + 2 = 4 | 58 | 0 |
+| DeBERTa | 0.90 | 144 | 142 | 86 + 76 = 162 | 2 + 0 = 2 | 39 | 0 |
+| RoBERTa | arg-max | 142 | 140 | 86 + 91 = 177 | 2 + 1 = 3 | 92 | 3 |
+| RoBERTa | 0.50 | 142 | 140 | 86 + 91 = 177 | 2 + 1 = 3 | 92 | 3 |
+| RoBERTa | 0.70 | 142 | 140 | 86 + 89 = 175 | 2 + 0 = 2 | 90 | 1 |
+| RoBERTa | 0.90 | 140 | 138 | 83 + 67 = 150 | 2 + 0 = 2 | 89 | 0 |
+
+![Figure 7](figures/Fig7_threshold_sensitivity.png)
+
+**Figure 7.** Threshold sensitivity of the main findings. (a) Condition 7 pairs labelled ENTAILED. (b) Wrong-provision pairs (conditions 5–6) labelled CONTRADICTED. (c) Correct items in condition 3 minus condition 2. A value at or below zero means labelling the premise never beats citation removal. Values at 0.90 are printed at the line ends.
+
 ---
 
 ## 7 Discussion
@@ -301,7 +361,7 @@ As noted in Section 3, the prototype's citation-keyed lookup largely prevents th
 
 Within the limits of this benchmark, our results support four design recommendations:
 
-- **R1. Check provision identity deterministically, before and separately from NLI.** Neither model reliably distinguishes provision types (Section 6.3) or near-identical numbers (304 vs 304B, Section 6.2), so identity should not be left to the NLI model. This is also how COLIEE's statute tasks are structured.
+- **R1. Check provision identity deterministically, before and separately from NLI.** Neither model reliably distinguishes provision types (Section 6.3) or near-identical numbers (304 vs 304B, Section 6.2), so identity should not be left to the NLI model. Nor can a confidence threshold catch identity mismatches, because they are as confident as real contradictions (Figure 6). This is also how COLIEE's statute tasks are structured.
 - **R2. Remove the citation from the hypothesis before NLI.** This yields the full reference-alignment gain without relying on identity tokens in the premise (Section 6.1).
 - **R3. Give identity mismatch its own outcome.** It should be neither CONTRADICTED nor a trigger for text correction. A mismatch calls for correcting or flagging the citation, not rewriting the proposition. This matches the use of a Not Found label for unsupported citations in recent legal benchmarks (Demir and Canbaz 2026).
 - **R4. Report threshold effects separately.** In condition 7, every DeBERTa NEI outcome was a below-threshold fallback rather than a confident NEI prediction. The 0.70 threshold lowered DeBERTa's false-entailment rate from 84% (arg-max) to 63%. It does not explain the remaining gap to RoBERTa, whose arg-max label was ENTAILED for all 92 condition-7 pairs; the threshold changed only 2 of them.
@@ -342,13 +402,15 @@ Verification systems for statutory claims should therefore check provision ident
 
 ## Data and Code Availability
 
-Online Resource 1 (ESM_1.zip) contains everything needed to check the reported results without running any model:
+Online Resource 1 (ESM_1.zip) contains everything needed to check the results in Sections 5.3 and 6 without running any model:
 
 - the 968 constructed premise–hypothesis rows;
 - the negation audit;
 - the per-example predictions of both models;
 - the analysis script and its output;
 - a README describing each file.
+
+It also contains the pinned GOLD-01 re-run predictions behind Section 5.3 and Figure 3.
 
 The prediction archives of the runs of record are identified by SHA-256 hashes: DeBERTa `c0cbb2ef397bd4e9991e7ac7fae5252c3796da921b5cff28bafac1ef4cb5f4e7`, RoBERTa `6bfbb52911a32aaec7ec0eff90ffaae34d4d80a972e0b9ed5338cec07dec5c1d`. The full code repository, including the experiment and workflow definitions, will be made public with a permanent archive on acceptance. It is withheld during review to preserve anonymity.
 
